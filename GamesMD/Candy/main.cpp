@@ -32,13 +32,9 @@ static int hintX = -1, hintY, hintX2, hintY2;
 static bool dirty;
 
 static int rnd(int n) { return (int)(randomU32() % (uint32_t)n); }
-// Balance: every level gets a few more moves (21 → 35), and the points needed per move grow slowly
-// (100 → ~145), so later levels are harder but always reachable.
-static int movesFor(int lv) { return 20 + std::min(lv, 15); }
-static int targetFor(int lv) {
-  float perMove = 100 + 45 * (1 - expf(-(lv - 1) / 12.0f));
-  return ((int)(movesFor(lv) * perMove) + 50) / 100 * 100;   // round to hundreds
-}
+// Balance: the goal grows by 200 points every level; every 10 levels add 5 moves.
+static int movesFor(int lv) { return 25 + 5 * ((lv - 1) / 10); }
+static int targetFor(int lv) { return 2000 + 200 * (lv - 1); }
 
 // ---------- matching ----------
 static bool runAt(int x, int y) {      // does (x,y) belong to a run of 3?
