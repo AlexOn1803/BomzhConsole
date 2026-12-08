@@ -32,8 +32,8 @@ static int hintX = -1, hintY, hintX2, hintY2;
 static bool dirty;
 
 static int rnd(int n) { return (int)(randomU32() % (uint32_t)n); }
-// Balance: the goal grows by 200 points every level; every 10 levels add 5 moves.
-static int movesFor(int lv) { return 25 + 5 * ((lv - 1) / 10); }
+// Balance: the goal grows by 200 points every level; every 5 levels add 5 moves.
+static int movesFor(int lv) { return 25 + 5 * ((lv - 1) / 5); }
 static int targetFor(int lv) { return 2000 + 200 * (lv - 1); }
 
 // ---------- matching ----------
