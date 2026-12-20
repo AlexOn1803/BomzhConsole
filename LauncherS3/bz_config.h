@@ -19,10 +19,10 @@
 #define PIN_BTN_BACK   7
 #define PIN_BTN_SOFT   0    // 7th button, in parallel with the board's BOOT button (left soft key in Java games)
 
-// Sound: piezo (through ~100 Ω) or a speaker through AO3400 (gate here, 100 kΩ gate→GND).
+// Sound: speaker through an NPN S8050 (1 kΩ into the base from here, 10 kΩ base→GND).
 #define PIN_BUZZER    44    // RX pad: quiet while the board boots
 
-// Vibration motor: through an NPN (S8050) or AO3400 transistor, diode across the motor.
+// Vibration motor: through a second S8050 (1 kΩ into the base, 10 kΩ base→GND), diode across the motor.
 #define PIN_VIBRO     17    // pad on the back of the board
 
 // Power

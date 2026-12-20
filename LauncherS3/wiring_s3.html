@@ -46,7 +46,7 @@ ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px}
 <div class="wrap">
   <header>
     <h1>Схема пайки консолі на ESP32-S3</h1>
-    <p class="lead">ESP32-S3 SuperMini (чип FH4R2: 4 МБ флеш + 2 МБ PSRAM), дисплей GMT020-02 (ST7789V), microSD через перехідник, 7 кнопок, динамік, вібромотор, батарея BL-5C на вбудованій зарядці плати. Колір дроту однаковий на схемі й у таблицях. Звірено з офіційною розпіновкою й фото плати.</p>
+    <p class="lead">ESP32-S3 SuperMini (чип FH4R2: 4 МБ флеш + 2 МБ PSRAM), дисплей GMT020-02 (ST7789V), microSD через перехідник, 7 кнопок, динамік і вібромотор через S8050, батарея BL-5C на вбудованій зарядці плати. Колір дроту однаковий на схемі й у таблицях. Звірено з офіційною розпіновкою й фото плати.</p>
   </header>
 
   <section>
@@ -177,28 +177,44 @@ ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px}
     </div>
 
     <div class="card">
-      <h2>Звук: динамік через AO3400</h2>
-      <p>Так само, як на першій консолі, тільки затвор на RX (GPIO 44).</p>
-      <table>
-        <tr><td class="from">3V3</td><td class="arrow">→</td><td>резистор 22–33 Ом → динамік (+)</td></tr>
-        <tr><td class="from">динамік (−)</td><td class="arrow">→</td><td>Сток (D) AO3400</td></tr>
-        <tr><td class="from">Затвор (G)</td><td class="arrow">→</td><td><span class="wire" style="--c:var(--w-snd)"><i></i>RX (GPIO 44)</span> + 100 кОм на GND</td></tr>
-        <tr><td class="from">Витік (S)</td><td class="arrow">→</td><td><span class="wire" style="--c:var(--w-gnd)"><i></i>GND</span></td></tr>
-      </table>
-      <p>Резистор 100 кОм від затвора на GND не дає динаміку пищати, поки плата вмикається. Звук вмикається й вимикається в меню лаунчера.</p>
+      <h2>Транзистори S8050 (звук і вібро)</h2>
+      <svg viewBox="0 0 280 120" style="min-width:0" aria-label="S8050 у корпусі TO-92, ніжки E B C">
+        <path d="M100 20 H180 V70 H100 Z" fill="#2b2b2b"/>
+        <path d="M100 20 Q140 -4 180 20" fill="#2b2b2b"/>
+        <text x="140" y="50" text-anchor="middle" style="fill:#eee;font-size:12px;font-family:var(--sans)">S8050</text>
+        <path d="M115 70 V100 M140 70 V100 M165 70 V100" stroke="var(--pad)" stroke-width="4"/>
+        <text x="115" y="116" text-anchor="middle" style="font-size:12px;font-weight:600">E</text>
+        <text x="140" y="116" text-anchor="middle" style="font-size:12px;font-weight:600">B</text>
+        <text x="165" y="116" text-anchor="middle" style="font-size:12px;font-weight:600">C</text>
+        <text x="200" y="48" style="font-size:11px;fill:var(--sub);font-family:var(--sans)">плоский бік</text>
+        <text x="200" y="62" style="font-size:11px;fill:var(--sub);font-family:var(--sans)">до себе</text>
+      </svg>
+      <p>Плоским боком до себе, ніжки вниз: <b>E B C</b> зліва направо. SMD-версія (SOT-23, напис J3Y): 1 — B, 2 — E, 3 — C. Якщо сумніваєшся — продзвони мультиметром у режимі діода: база — спільна ніжка двох «діодів».</p>
     </div>
 
     <div class="card">
-      <h2>Вібромотор</h2>
-      <p>Маленький моторчик від телефона (монетка 10 мм або циліндрик), через другий AO3400 — так само, як динамік.</p>
+      <h2>Звук: динамік через S8050</h2>
       <table>
-        <tr><td class="from">3V3</td><td class="arrow">→</td><td>мотор (+)</td></tr>
-        <tr><td class="from">мотор (−)</td><td class="arrow">→</td><td>Сток (D) AO3400</td></tr>
-        <tr><td class="from">Затвор (G)</td><td class="arrow">→</td><td><span class="wire" style="--c:var(--w-vib)"><i></i>площадка 17</span> + 100 кОм на GND</td></tr>
-        <tr><td class="from">Витік (S)</td><td class="arrow">→</td><td><span class="wire" style="--c:var(--w-gnd)"><i></i>GND</span></td></tr>
-        <tr><td class="from">діод 1N4148</td><td class="arrow">→</td><td>паралельно мотору: смужка до (+), тобто до 3V3</td></tr>
+        <tr><td class="from">RX (GPIO 44)</td><td class="arrow">→</td><td>резистор 1 кОм → <span class="wire" style="--c:var(--w-snd)"><i></i>база (B)</span></td></tr>
+        <tr><td class="from">база (B)</td><td class="arrow">→</td><td>резистор 10 кОм → <span class="wire" style="--c:var(--w-gnd)"><i></i>GND</span></td></tr>
+        <tr><td class="from">емітер (E)</td><td class="arrow">→</td><td><span class="wire" style="--c:var(--w-gnd)"><i></i>GND</span></td></tr>
+        <tr><td class="from">колектор (C)</td><td class="arrow">→</td><td>динамік (−)</td></tr>
+        <tr><td class="from">динамік (+)</td><td class="arrow">→</td><td>резистор 22–33 Ом → <span class="wire" style="--c:var(--w-3v3)"><i></i>3V3</span></td></tr>
       </table>
-      <p>Діод гасить кидок напруги, коли мотор вимикається, — без нього транзистор і плата можуть глючити. Замість AO3400 підійде NPN S8050 (база через 1 кОм на площадку 17). Вібрація вмикається й вимикається в меню.</p>
+      <p>10 кОм з бази на GND тримає транзистор закритим, поки плата вмикається, — динамік не клацає. Звук вмикається й вимикається в меню лаунчера.</p>
+    </div>
+
+    <div class="card">
+      <h2>Вібромотор через S8050</h2>
+      <table>
+        <tr><td class="from">площадка 17</td><td class="arrow">→</td><td>резистор 1 кОм → <span class="wire" style="--c:var(--w-vib)"><i></i>база (B)</span></td></tr>
+        <tr><td class="from">база (B)</td><td class="arrow">→</td><td>резистор 10 кОм → <span class="wire" style="--c:var(--w-gnd)"><i></i>GND</span></td></tr>
+        <tr><td class="from">емітер (E)</td><td class="arrow">→</td><td><span class="wire" style="--c:var(--w-gnd)"><i></i>GND</span></td></tr>
+        <tr><td class="from">колектор (C)</td><td class="arrow">→</td><td>мотор (−)</td></tr>
+        <tr><td class="from">мотор (+)</td><td class="arrow">→</td><td><span class="wire" style="--c:var(--w-3v3)"><i></i>3V3</span></td></tr>
+        <tr><td class="from">діод 1N4148</td><td class="arrow">→</td><td>паралельно мотору: смужка до (+)</td></tr>
+      </table>
+      <p>Маленький моторчик від телефона (монетка 10 мм або циліндрик), 3 В. Діод гасить кидок напруги, коли мотор вимикається. Вібрація вмикається й вимикається в меню.</p>
     </div>
 
     <div class="card">
@@ -238,7 +254,7 @@ ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px}
 </div>
 
 <script>
-const L=[["TX",null,"вільний (GPIO 43)"],["RX","--w-snd","звук: затвор AO3400 (динамік)"],["1","--w-batt","рівень заряду (дільник з B+)"],["2","--w-btn","кнопка ▼"],["3",null,"не чіпати: дільник USB на платі"],["4","--w-btn","кнопка ◀"],["5","--w-btn","кнопка ▶"],["6","--w-btn","кнопка OK"],["7","--w-btn","кнопка Назад"]];
+const L=[["TX",null,"вільний (GPIO 43)"],["RX","--w-snd","звук: 1 кОм → база S8050"],["1","--w-batt","рівень заряду (дільник з B+)"],["2","--w-btn","кнопка ▼"],["3",null,"не чіпати: дільник USB на платі"],["4","--w-btn","кнопка ◀"],["5","--w-btn","кнопка ▶"],["6","--w-btn","кнопка OK"],["7","--w-btn","кнопка Назад"]];
 const R=[["5V",null,"нічого (вхід USB)"],["GND","--w-gnd","дисплей, SD, кнопки"],["3V3","--w-3v3","дисплей VCC · RES, SD VDD"],["13","--w-miso","SD MISO"],["12","--w-sck","дисплей SCL + SD CLK"],["11","--w-mosi","дисплей SDA + SD MOSI"],["10","--w-tcs","дисплей CS"],["9","--w-dc","дисплей DC"],["8","--w-sdcs","SD CS"]];
 const NS="http://www.w3.org/2000/svg";
 function mk(g,t,a,txt){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(txt!=null)e.textContent=txt;g.appendChild(e);return e}
@@ -252,7 +268,7 @@ function side(g,list,left,y0,dy,padFill){list.forEach(([n,c,d],i)=>{
   mk(g,"text",{x:left?240:720,y:y+12,"text-anchor":left?"end":"start",style:"fill:var(--sub);font-size:12px;font-family:var(--sans)"},d);
 });}
 side(document.getElementById("pins"),L,true,72,42);side(document.getElementById("pins"),R,false,72,42);
-const BL=[["38",null,"вільна"],["37",null,"вільна"],["34",null,"вільна"],["33",null,"вільна"],["21",null,"вільна"],["18",null,"вільна"],["17","--w-vib","вібромотор (через транзистор)"],["16","--w-bl","BLK дисплея (яскравість)"],["15",null,"вільна"],["14","--w-btn","кнопка ▲"]];
+const BL=[["38",null,"вільна"],["37",null,"вільна"],["34",null,"вільна"],["33",null,"вільна"],["21",null,"вільна"],["18",null,"вільна"],["17","--w-vib","вібро: 1 кОм → база S8050"],["16","--w-bl","BLK дисплея (яскравість)"],["15",null,"вільна"],["14","--w-btn","кнопка ▲"]];
 const BR=[["36",null,"вільна"],["35",null,"вільна"],["48",null,"RGB-світлодіод (уже на платі)"],["47",null,"вільна"],["46",null,"не паяти"],["45",null,"не паяти"],["42",null,"вільна"],["41",null,"вільна"],["40",null,"вільна"],["39",null,"вільна"]];
 const warnPad=n=>["45","46"].includes(n)?"var(--w-5v)":"var(--pad)";
 side(document.getElementById("back"),BL,true,150,35,warnPad);side(document.getElementById("back"),BR,false,150,35,warnPad);
