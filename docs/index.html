@@ -25,7 +25,7 @@ details summary{cursor:pointer;color:var(--sub);font-size:14px}
 ul{padding-left:18px;margin:6px 0;font-size:14px;color:var(--sub)}
 </style></head><body>
 <h1>Прошивальник <b>консолі</b></h1>
-<p class="sub">Прошиває консоль прямо з телефона через кабель USB-OTG: лаунчер — у ESP32-C3, Java-консоль — у ESP32-S3 (вибирається сам за чипом). Ігри й збереження на SD-карті не зачіпаються.</p>
+<p class="sub">Прошиває консоль прямо з телефона через кабель USB-OTG: лаунчер першої консолі — у ESP32-C3, лаунчер другої (ігри консолі + Java-ігри) — у ESP32-S3; потрібний вибирається сам за чипом. Ігри й збереження на SD-карті не зачіпаються.</p>
 
 <div class="card step on" id="s1"><div class="num">1</div><div class="body">
   <h2>Підключи консоль</h2>
@@ -575,7 +575,7 @@ $('#connect').onclick = async () => {
     const chip = await loader.main();
     $('#chip').innerHTML = '<span class="ok">Знайдено: ' + chip + '</span>';
     isS3 = /S3/.test(chip);
-    $('#flash').textContent = isS3 ? 'Прошити Java-консоль' : 'Прошити лаунчер';
+    $('#flash').textContent = isS3 ? 'Прошити консоль S3' : 'Прошити лаунчер';
     $('#flash').disabled = false; $('#flashFile').disabled = !$('#file').files.length;
     $('#connect').textContent = 'Підключено'; $('#connect').disabled = true;
     setStep(2);
@@ -608,8 +608,8 @@ async function doFlash(files, label) {
 }
 
 let isS3 = false;
-// The ESP32-S3 (Java console) firmware lies next to this page in java/ and is downloaded only when needed.
-const JAVA_PARTS = [['java/bootloader.bin', 0x0], ['java/partitions.bin', 0x8000], ['java/boot_app0.bin', 0xe000], ['java/app.bin', 0x10000]];
+// The ESP32-S3 launcher lies next to this page in s3/ and is downloaded only when needed.
+const JAVA_PARTS = [['s3/bootloader.bin', 0x0], ['s3/partitions.bin', 0x8000], ['s3/boot_app0.bin', 0xe000], ['s3/app.bin', 0x10000]];
 async function javaFiles() {
   const out = [];
   for (const [url, address] of JAVA_PARTS) {
@@ -621,7 +621,7 @@ async function javaFiles() {
 }
 $('#flash').onclick = async () => {
   if (!isS3) return doFlash(FIRMWARE.map(p => ({ data: b64(p.b64), address: p.addr })), 'лаунчер');
-  try { state('Завантажую прошивку Java-консолі…', 'warn'); doFlash(await javaFiles(), 'Java-консоль'); }
+  try { state('Завантажую прошивку консолі S3…', 'warn'); doFlash(await javaFiles(), 'консоль S3'); }
   catch (e) { state('Помилка: ' + (e && e.message || e), 'err'); }
 };
 $('#flashFile').onclick = async () => {
@@ -629,7 +629,7 @@ $('#flashFile').onclick = async () => {
   const data = new Uint8Array(await f.arrayBuffer());
   const addr = +$('#addr').value;
   if (addr === 0 && data[0] !== 0xE9) { state('Це не повний образ (merged): він має починатися з завантажувача.', 'err'); return; }
-  if (addr === 65536 && !isS3 && data.length > 1572864) { state('Файл завеликий для лаунчера (максимум 1,5 МБ). Можливо, це merged — вибери «Повний образ».', 'err'); return; }
+  if (addr === 65536 && data.length > (isS3 ? 1703936 : 1572864)) { state('Файл завеликий для лаунчера (максимум ' + (isS3 ? '1,6' : '1,5') + ' МБ). Можливо, це merged — вибери «Повний образ».', 'err'); return; }
   doFlash([{ data, address: addr }], f.name);
 };
 </script>

@@ -1,4 +1,4 @@
-# Кишенькова консоль на ESP32-C3
+# Кишенькова консоль на ESP32-C3 (і друга — на ESP32-S3)
 
 Лаунчер з меню ігор на SD-карті, завантаження ігор по Wi-Fi і дев'ятнадцять ігор: **Бомж-сим, Змійка, Тетріс, 2048, Flappy Bird, Doodle Jump, Загарбники, Lines, Сокобан, Підземелля, Цукерки, Dino Runner, Шашки, Шахи, Тамагочі, Ферма, Космошахтар, Скарби храму, Хрестики-нолики**. Збереження лежать на карті в `/saves`, а запасна копія — у пам'яті плати.
 
@@ -13,10 +13,10 @@
 | `Launcher/` | Код лаунчера (меню + Wi-Fi). Відкривай `Launcher.ino` |
 | `GamesMD/` | Код ігор, кожна у своїй папці: Bomzh, Snake, Tetris, Game2048, Flappy, Doodle, Invaders, Lines, Sokoban, Rogue, Candy, Dino, Checkers, Chess, Tamagotchi, Farm, Miner, Temple, TicTac |
 | `docs/index.html` | Прошивальник лаунчера з телефона (Chrome + кабель OTG): **https://alexon1803.github.io/BomzhConsole/** |
-| `JavaConsole/` | **Друга консоль на ESP32-S3 SuperMini** для Java-ігор (.jar) — розводка й інструкція в `JavaConsole/README.md` |
+| `LauncherS3/` | **Друга консоль на ESP32-S3 SuperMini**: лаунчер з іграми консолі та Java-іграми (.jar). Схема пайки — `LauncherS3/wiring_s3.html`, інструкція — `LauncherS3/README.md` |
 | `JavaVM/` | Java-машина для неї (і тестовий запуск на ПК) |
-| `firmware/java/java_console_full_0x0.bin` | Прошивка Java-консолі одним файлом (адреса 0x0) |
-| `sd_card/` | **Скопіюй вміст на SD-карту**: у `games/` готові ігри (`.bin`) і їхні назви з іконками (`.txt`) |
+| `firmware/s3/` | Прошивка S3-консолі: `launcher_s3_full_0x0.bin` (кабель, адреса 0x0) і `launcher_s3_update.bin` (по Wi-Fi) |
+| `sd_card/` | **Скопіюй вміст на SD-карту**: у `games/` готові ігри для C3, у `games_s3/` — ті самі ігри для S3 (`.bin` + `.txt` з назвами й іконками), `java/` — сюди кладуться `.jar` |
 
 Кожна папка з кодом самодостатня: файли спільної бібліотеки (`bz_*.cpp/.h`, `BomzhCore.h`) лежать поруч зі скетчем, тож окремо нічого встановлювати не треба, крім LovyanGFX.
 

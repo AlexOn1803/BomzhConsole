@@ -1,8 +1,8 @@
 #!/bin/sh
-# Copies the VM sources and the runtime jar into the ESP32-S3 firmware sketch (JavaConsole).
+# Copies the VM sources and the runtime jar into the ESP32-S3 launcher sketch (LauncherS3).
 set -e
 D=$(cd "$(dirname "$0")/.." && pwd)
-F=${1:-$D/../JavaConsole}
+F=${1:-$D/../LauncherS3}
 make -C "$D" rt.jar
 cp "$D"/vm/vm.h "$D"/vm/host.h "$D"/vm/heap.cpp "$D"/vm/class.cpp "$D"/vm/interp.cpp "$D"/vm/natives_lang.cpp "$D"/vm/natives_midp.cpp "$D"/vm/png.cpp "$F"/
 python3 - "$D/rt.jar" "$F/rt_jar.h" <<'PY'

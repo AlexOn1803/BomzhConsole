@@ -1,9 +1,0 @@
-{
-  "additionalFiles": "../..,../..,../..,../..,../..,../..,../..,../..,../..,../..,../..,../..,../..,../..,../..,../..,../..,../..,../..,../..,../..,../..,../..,../..,../..,../..,../..,../..,../..,../..,../..,../..,../..,../..,../..,../..",
-  "compiler.optimization_flags": "-Os",
-  "customBuildProperties": "runtime.tools.ctags.path=/usr/bin",
-  "fqbn": "espressif:esp32:esp32s3:PSRAM=enabled,FlashSize=4M,PartitionScheme=huge_app,CDCOnBoot=cdc,CPUFreq=240",
-  "hardwareFolders": "/root/.arduino15/packages",
-  "otherLibrariesFolders": "/root/Arduino/libraries",
-  "sketchLocation": "/home/claude/bomzhconsole/JavaConsole"
-}
