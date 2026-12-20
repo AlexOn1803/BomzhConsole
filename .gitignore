@@ -1,0 +1,6 @@
+JavaVM/build/
+JavaVM/out/
+JavaVM/save/
+JavaVM/rt/classes/
+JavaVM/tests/classes/
+JavaVM/jars/

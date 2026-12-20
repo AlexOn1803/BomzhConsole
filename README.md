@@ -13,6 +13,9 @@
 | `Launcher/` | Код лаунчера (меню + Wi-Fi). Відкривай `Launcher.ino` |
 | `GamesMD/` | Код ігор, кожна у своїй папці: Bomzh, Snake, Tetris, Game2048, Flappy, Doodle, Invaders, Lines, Sokoban, Rogue, Candy, Dino, Checkers, Chess, Tamagotchi, Farm, Miner, Temple, TicTac |
 | `docs/index.html` | Прошивальник лаунчера з телефона (Chrome + кабель OTG): **https://alexon1803.github.io/BomzhConsole/** |
+| `JavaConsole/` | **Друга консоль на ESP32-S3 SuperMini** для Java-ігор (.jar) — розводка й інструкція в `JavaConsole/README.md` |
+| `JavaVM/` | Java-машина для неї (і тестовий запуск на ПК) |
+| `firmware/java/java_console_full_0x0.bin` | Прошивка Java-консолі одним файлом (адреса 0x0) |
 | `sd_card/` | **Скопіюй вміст на SD-карту**: у `games/` готові ігри (`.bin`) і їхні назви з іконками (`.txt`) |
 
 Кожна папка з кодом самодостатня: файли спільної бібліотеки (`bz_*.cpp/.h`, `BomzhCore.h`) лежать поруч зі скетчем, тож окремо нічого встановлювати не треба, крім LovyanGFX.
