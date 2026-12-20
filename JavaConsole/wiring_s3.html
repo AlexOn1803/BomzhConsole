@@ -9,15 +9,15 @@
 /* Layout: one column; a board map with every pin annotated, then each module as a card with pin → pin rows */
 :root{
   --bg:#f4f6f3; --panel:#ffffff; --fg:#17201b; --sub:#5b6a61; --line:#d5ddd6; --pcb:#1d4a33; --pcbline:#2f6b4c; --pad:#d9b45a;
-  --w-3v3:#d7262e; --w-gnd:#3a3f3c; --w-5v:#e0761b; --w-sck:#c9a400; --w-mosi:#2463d1; --w-miso:#1e9a4a; --w-tcs:#8a3fd1; --w-dc:#e05a8a; --w-sdcs:#0f9aa6; --w-btn:#6d5a3a; --w-snd:#d0409a;
+  --w-3v3:#d7262e; --w-gnd:#3a3f3c; --w-5v:#e0761b; --w-sck:#c9a400; --w-mosi:#2463d1; --w-miso:#1e9a4a; --w-tcs:#8a3fd1; --w-dc:#e05a8a; --w-sdcs:#0f9aa6; --w-btn:#6d5a3a; --w-snd:#d0409a; --w-batt:#0a8f6a; --w-bl:#7b8794;
   --sans:"IBM Plex Sans",system-ui,sans-serif; --mono:"IBM Plex Mono",ui-monospace,monospace;
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
   --bg:#101512; --panel:#18201b; --fg:#e6ece7; --sub:#97a69c; --line:#2b362f; --pcb:#163a28; --pcbline:#2f6b4c; --pad:#d9b45a;
-  --w-3v3:#ff5a5f; --w-gnd:#aab3ad; --w-5v:#ff9a45; --w-sck:#f0c93a; --w-mosi:#5b93ff; --w-miso:#3fcf72; --w-tcs:#b47bff; --w-dc:#ff7fae; --w-sdcs:#3cc8d4; --w-btn:#c9a878; --w-snd:#ff6ac0; color-scheme:dark}}
+  --w-3v3:#ff5a5f; --w-gnd:#aab3ad; --w-5v:#ff9a45; --w-sck:#f0c93a; --w-mosi:#5b93ff; --w-miso:#3fcf72; --w-tcs:#b47bff; --w-dc:#ff7fae; --w-sdcs:#3cc8d4; --w-btn:#c9a878; --w-snd:#ff6ac0; --w-batt:#34d39e; --w-bl:#b6c0cc; color-scheme:dark}}
 :root[data-theme="dark"]{
   --bg:#101512; --panel:#18201b; --fg:#e6ece7; --sub:#97a69c; --line:#2b362f; --pcb:#163a28; --pcbline:#2f6b4c; --pad:#d9b45a;
-  --w-3v3:#ff5a5f; --w-gnd:#aab3ad; --w-5v:#ff9a45; --w-sck:#f0c93a; --w-mosi:#5b93ff; --w-miso:#3fcf72; --w-tcs:#b47bff; --w-dc:#ff7fae; --w-sdcs:#3cc8d4; --w-btn:#c9a878; --w-snd:#ff6ac0; color-scheme:dark}
+  --w-3v3:#ff5a5f; --w-gnd:#aab3ad; --w-5v:#ff9a45; --w-sck:#f0c93a; --w-mosi:#5b93ff; --w-miso:#3fcf72; --w-tcs:#b47bff; --w-dc:#ff7fae; --w-sdcs:#3cc8d4; --w-btn:#c9a878; --w-snd:#ff6ac0; --w-batt:#34d39e; --w-bl:#b6c0cc; color-scheme:dark}
 body{background:var(--bg);color:var(--fg);font:15px/1.5 var(--sans)}
 .wrap{max-width:980px;margin:0 auto;padding-block:28px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:28px}
 h1{font-size:28px;line-height:1.15;margin:0;text-wrap:balance}
@@ -46,14 +46,14 @@ ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px}
 <div class="wrap">
   <header>
     <h1>Схема пайки Java-консолі на ESP32-S3</h1>
-    <p class="lead">ESP32-S3 SuperMini (чип FH4R2: 4 МБ флеш + 2 МБ PSRAM), той самий дисплей GMT020-02 (ST7789V), microSD через перехідник, 6 кнопок і батарея BL-5C, що й у першій консолі. Змінились тільки номери пінів. Колір дроту однаковий на схемі й у таблицях.</p>
+    <p class="lead">ESP32-S3 SuperMini (чип FH4R2: 4 МБ флеш + 2 МБ PSRAM), дисплей GMT020-02 (ST7789V), microSD через перехідник, 7 кнопок, батарея BL-5C на вбудованій зарядці плати. Колір дроту однаковий на схемі й у таблицях. Звірено з офіційною розпіновкою й фото плати.</p>
   </header>
 
   <section>
-    <h2>Плата: що на кожен пін</h2>
-    <p class="note" style="margin:0 0 10px">Вигляд зверху, USB-роз'єм угорі. Ліворуч: TX, RX, 1…7. Праворуч: 5V, GND, 3V3, 13…8. Звір написи на самій платі.</p>
+    <h2>Передній бік: що на кожен пін</h2>
+    <p class="note" style="margin:0 0 10px">USB-роз'єм угорі. Ліворуч TX, RX, 1…7, праворуч 5V, GND, 3V3, 13…8.</p>
     <div class="scroll">
-      <svg viewBox="0 0 960 470" role="img" aria-label="Розпіновка ESP32-S3 SuperMini з підписами з'єднань">
+      <svg viewBox="0 0 960 470" role="img" aria-label="Передній бік ESP32-S3 SuperMini з підписами з'єднань">
         <rect x="380" y="30" width="200" height="420" rx="14" fill="var(--pcb)" stroke="var(--pcbline)" stroke-width="2"/>
         <rect x="445" y="12" width="70" height="40" rx="8" fill="#9aa3a0" stroke="#6e7774"/>
         <text x="480" y="38" text-anchor="middle" style="font-size:11px;fill:#1b1f1d">USB-C</text>
@@ -61,10 +61,32 @@ ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px}
         <text x="480" y="216" text-anchor="middle" style="fill:#cfd6d2;font-size:12px">ESP32</text>
         <text x="480" y="232" text-anchor="middle" style="fill:#cfd6d2;font-size:12px">S3 FH4R2</text>
         <rect x="440" y="80" width="30" height="18" rx="3" fill="#c9c2a8"/><text x="455" y="112" text-anchor="middle" style="fill:#cfd6d2;font-size:9px">BOOT</text>
-        <rect x="490" y="80" width="30" height="18" rx="3" fill="#c9c2a8"/><text x="505" y="112" text-anchor="middle" style="fill:#cfd6d2;font-size:9px">RST</text>
+        <rect x="490" y="80" width="30" height="18" rx="3" fill="#c9c2a8"/><text x="505" y="112" text-anchor="middle" style="fill:#cfd6d2;font-size:9px">RESET</text>
+        <rect x="468" y="300" width="24" height="24" rx="3" fill="#eef2f0"/><text x="480" y="340" text-anchor="middle" style="fill:#cfd6d2;font-size:9px">RGB · 48</text>
         <rect x="455" y="390" width="50" height="30" rx="4" fill="#c9c2a8"/>
         <text x="480" y="440" text-anchor="middle" style="fill:#cfd6d2;font-size:10px">антена</text>
         <g id="pins"></g>
+      </svg>
+    </div>
+  </section>
+
+  <section>
+    <h2>Задній бік: площадки</h2>
+    <p class="note" style="margin:0 0 10px">Плата перевернута, USB-роз'єм угорі. Великі площадки B+ і B− — для батареї. Пунктир — вільні площадки, помаранчеві — не паяти.</p>
+    <div class="scroll">
+      <svg viewBox="0 0 960 520" role="img" aria-label="Задній бік ESP32-S3 SuperMini: площадки">
+        <rect x="380" y="30" width="200" height="470" rx="14" fill="var(--pcb)" stroke="var(--pcbline)" stroke-width="2"/>
+        <rect x="445" y="12" width="70" height="40" rx="8" fill="#9aa3a0" stroke="#6e7774"/>
+        <text x="480" y="38" text-anchor="middle" style="font-size:11px;fill:#1b1f1d">USB-C</text>
+        <rect x="418" y="62" width="36" height="28" rx="3" fill="var(--pad)"/><text x="436" y="81" text-anchor="middle" style="fill:#1b1f1d;font-size:12px;font-weight:600">B+</text>
+        <rect x="506" y="62" width="36" height="28" rx="3" fill="var(--pad)"/><text x="524" y="81" text-anchor="middle" style="fill:#1b1f1d;font-size:12px;font-weight:600">B−</text>
+        <rect x="465" y="100" width="30" height="12" rx="2" fill="none" stroke="var(--pad)" stroke-width="2"/><text x="480" y="128" text-anchor="middle" style="fill:#cfd6d2;font-size:10px">BOOST — замкни</text>
+        <path d="M436 62 V46 H250" stroke="var(--w-3v3)" stroke-width="5" fill="none" stroke-linecap="round"/>
+        <text x="240" y="42" text-anchor="end" style="font-weight:600">B+ батареї</text>
+        <text x="240" y="58" text-anchor="end" style="fill:var(--sub);font-size:12px;font-family:var(--sans)">через вимикач; + дільник на GPIO 1</text>
+        <path d="M524 62 V46 H710" stroke="var(--w-gnd)" stroke-width="5" fill="none" stroke-linecap="round"/>
+        <text x="720" y="42" style="font-weight:600">B− батареї</text>
+        <g id="back"></g>
       </svg>
     </div>
   </section>
@@ -80,8 +102,9 @@ ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px}
         <tr><td class="from">RES</td><td class="arrow">→</td><td><span class="wire" style="--c:var(--w-3v3)"><i></i>3V3</span></td></tr>
         <tr><td class="from">DC</td><td class="arrow">→</td><td><span class="wire" style="--c:var(--w-dc)"><i></i>GPIO 9</span></td></tr>
         <tr><td class="from">CS</td><td class="arrow">→</td><td><span class="wire" style="--c:var(--w-tcs)"><i></i>GPIO 10</span></td></tr>
-        <tr><td class="from">BLK</td><td class="arrow">→</td><td><span class="wire" style="--c:var(--w-3v3)"><i></i>3V3</span></td></tr>
+        <tr><td class="from">BLK</td><td class="arrow">→</td><td><span class="wire" style="--c:var(--w-bl)"><i></i>площадка 16</span> <span class="note">або 3V3</span></td></tr>
       </table>
+      <p>BLK на площадці 16 дає регулювання яскравості: через 2 хвилини без натискань екран тьмяніє і береже батарею. Якщо паяти не хочеш — BLK на 3V3, усе працюватиме, тільки без притемнення.</p>
     </div>
 
     <div class="card">
@@ -104,40 +127,80 @@ ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px}
     </div>
 
     <div class="card">
-      <h2>Кнопки 6×6</h2>
+      <h2>Кнопки 6×6 (7 штук)</h2>
       <p>Кожна кнопка: одна нога на свій GPIO, друга на спільний GND. Резистори не потрібні. Беруться діагональні ноги кнопки.</p>
       <table>
-        <tr><td class="from">▲ Вгору</td><td class="arrow">→</td><td><span class="wire" style="--c:var(--w-btn)"><i></i>GPIO 1</span></td></tr>
+        <tr><td class="from">▲ Вгору</td><td class="arrow">→</td><td><span class="wire" style="--c:var(--w-btn)"><i></i>площадка 14</span> <span class="note">ззаду</span></td></tr>
         <tr><td class="from">▼ Вниз</td><td class="arrow">→</td><td><span class="wire" style="--c:var(--w-btn)"><i></i>GPIO 2</span></td></tr>
         <tr><td class="from">◀ Вліво</td><td class="arrow">→</td><td><span class="wire" style="--c:var(--w-btn)"><i></i>GPIO 4</span></td></tr>
         <tr><td class="from">▶ Вправо</td><td class="arrow">→</td><td><span class="wire" style="--c:var(--w-btn)"><i></i>GPIO 5</span></td></tr>
         <tr><td class="from">OK</td><td class="arrow">→</td><td><span class="wire" style="--c:var(--w-btn)"><i></i>GPIO 6</span></td></tr>
         <tr><td class="from">Назад</td><td class="arrow">→</td><td><span class="wire" style="--c:var(--w-btn)"><i></i>GPIO 7</span></td></tr>
+        <tr><td class="from">7-ма (софт)</td><td class="arrow">→</td><td><span class="wire" style="--c:var(--w-btn)"><i></i>GPIO 0</span> <span class="note">паралельно BOOT</span></td></tr>
         <tr><td class="from">другі ноги</td><td class="arrow">→</td><td><span class="wire" style="--c:var(--w-gnd)"><i></i>GND</span></td></tr>
       </table>
+      <p>Сьому кнопку паяй паралельно кнопці BOOT на платі (GPIO 0 і GND). Якщо тримати її під час ввімкнення — плата перейде в режим прошивки.</p>
     </div>
 
     <div class="card">
-      <h2>Живлення</h2>
-      <p>Так само, як у першій консолі: батарея → плата зарядки → вимикач → пін <b>5V</b>.</p>
+      <h2>Живлення і заряд</h2>
+      <svg viewBox="0 0 320 190" style="min-width:0" aria-label="Батарея, вимикач, площадки B+ B−, дільник на GPIO 1">
+        <rect x="10" y="50" width="70" height="90" rx="6" fill="none" stroke="var(--sub)" stroke-width="2"/>
+        <text x="45" y="90" text-anchor="middle" style="font-size:12px">BL-5C</text>
+        <text x="45" y="107" text-anchor="middle" style="font-size:11px;fill:var(--sub)">3,7 В</text>
+        <rect x="100" y="22" width="44" height="26" rx="4" fill="none" stroke="var(--sub)" stroke-width="2"/>
+        <text x="122" y="16" text-anchor="middle" style="font-size:10px;fill:var(--sub)">вимикач</text>
+        <path d="M80 70 H90 V35 H100" stroke="var(--w-3v3)" stroke-width="3" fill="none"/>
+        <path d="M144 35 H250" stroke="var(--w-3v3)" stroke-width="3" fill="none"/>
+        <text x="262" y="39" style="font-size:12px;font-weight:600">B+</text>
+        <path d="M80 125 H250" stroke="var(--w-gnd)" stroke-width="3" fill="none"/>
+        <text x="262" y="129" style="font-size:12px;font-weight:600">B−</text>
+        <path d="M200 35 V55" stroke="var(--w-batt)" stroke-width="3" fill="none"/>
+        <rect x="193" y="55" width="14" height="22" rx="2" fill="none" stroke="var(--w-batt)" stroke-width="2"/>
+        <text x="186" y="70" text-anchor="end" style="font-size:10px">100к</text>
+        <path d="M200 77 V87 H250" stroke="var(--w-batt)" stroke-width="3" fill="none"/>
+        <text x="262" y="91" style="font-size:12px;font-weight:600">GPIO 1</text>
+        <rect x="193" y="92" width="14" height="22" rx="2" fill="none" stroke="var(--w-batt)" stroke-width="2"/>
+        <text x="186" y="107" text-anchor="end" style="font-size:10px">100к</text>
+        <path d="M200 114 V125" stroke="var(--w-batt)" stroke-width="3" fill="none"/>
+        <text x="150" y="165" text-anchor="middle" style="font-size:11px;fill:var(--sub)">+ конденсатор 100 нФ з GPIO 1 на GND</text>
+      </svg>
       <table>
-        <tr><td class="from">BL-5C +</td><td class="arrow">→</td><td>зарядка B+</td></tr>
-        <tr><td class="from">BL-5C −</td><td class="arrow">→</td><td>зарядка B−</td></tr>
-        <tr><td class="from">OUT+</td><td class="arrow">→</td><td>середня нога вимикача, крайня нога → <span class="wire" style="--c:var(--w-5v)"><i></i>5V</span></td></tr>
-        <tr><td class="from">OUT−</td><td class="arrow">→</td><td><span class="wire" style="--c:var(--w-gnd)"><i></i>GND</span></td></tr>
+        <tr><td class="from">BL-5C +</td><td class="arrow">→</td><td>вимикач → <span class="wire" style="--c:var(--w-3v3)"><i></i>B+</span> (ззаду)</td></tr>
+        <tr><td class="from">BL-5C −</td><td class="arrow">→</td><td><span class="wire" style="--c:var(--w-gnd)"><i></i>B−</span> (ззаду)</td></tr>
+        <tr><td class="from">B+</td><td class="arrow">→</td><td>100 кОм → <span class="wire" style="--c:var(--w-batt)"><i></i>GPIO 1</span> → 100 кОм → GND</td></tr>
+        <tr><td class="from">GPIO 1</td><td class="arrow">→</td><td>конденсатор 100 нФ → GND</td></tr>
+        <tr><td class="from">5V</td><td class="arrow">—</td><td class="note">нічого не паяти: тепер це лише вхід USB</td></tr>
       </table>
-      <p>S3 їсть трохи більше за C3 (особливо з PSRAM), тож BL-5C сяде швидше — це нормально.</p>
+      <p><b>Заряджай через USB-C самої плати.</b> Зарядка йде, коли вимикач увімкнений. Консоль сама бачить кабель (GPIO 3, на платі вже є дільник) і показує ⚡ з відсотками.</p>
+      <p><b>BOOST:</b> замкни краплею припою перемичку BOOST біля B+/B−: струм зарядки зросте зі 100 до 300 мА. Для BL-5C (≈1000 мА·год) це безпечно; для батарей менше 500 мА·год — не замикай.</p>
     </div>
 
     <div class="card">
       <h2>Звук (за бажанням)</h2>
-      <p><b>П'єзо (пасивний п'єзовипромінювач):</b></p>
+      <p><b>Варіант 1 — п'єзо:</b></p>
       <table>
-        <tr><td class="from">п'єзо, нога 1</td><td class="arrow">→</td><td>резистор 100 Ом → <span class="wire" style="--c:var(--w-snd)"><i></i>GPIO 3</span></td></tr>
+        <tr><td class="from">п'єзо, нога 1</td><td class="arrow">→</td><td>резистор 100 Ом → <span class="wire" style="--c:var(--w-snd)"><i></i>RX (GPIO 44)</span></td></tr>
         <tr><td class="from">п'єзо, нога 2</td><td class="arrow">→</td><td><span class="wire" style="--c:var(--w-gnd)"><i></i>GND</span></td></tr>
       </table>
-      <p><b>Або динамік</b> через MOSFET AO3400: 3V3 → 22–33 Ом → динамік (+), динамік (−) → сток (D), затвор (G) → <b>GPIO 3</b>, витік (S) → GND.</p>
-      <p>Поки що звучать лише прості звуки ігор; MIDI-музика мовчить.</p>
+      <p><b>Варіант 2 — динамік</b> (як на C3), через MOSFET AO3400:</p>
+      <table>
+        <tr><td class="from">3V3</td><td class="arrow">→</td><td>резистор 22–33 Ом → динамік (+)</td></tr>
+        <tr><td class="from">динамік (−)</td><td class="arrow">→</td><td>Сток (D) AO3400</td></tr>
+        <tr><td class="from">Затвор (G)</td><td class="arrow">→</td><td><span class="wire" style="--c:var(--w-snd)"><i></i>RX (GPIO 44)</span> + 100 кОм на GND</td></tr>
+        <tr><td class="from">Витік (S)</td><td class="arrow">→</td><td><span class="wire" style="--c:var(--w-gnd)"><i></i>GND</span></td></tr>
+      </table>
+      <p>Резистор 100 кОм від затвора на GND не дає динаміку пищати, поки плата вмикається.</p>
+    </div>
+
+    <div class="card">
+      <h2>Що показує консоль</h2>
+      <table>
+        <tr><td class="from">меню</td><td class="arrow">→</td><td>батарея з відсотками, ⚡ під час зарядки</td></tr>
+        <tr><td class="from">вставив кабель</td><td class="arrow">→</td><td>«Заряджається NN%» поверх гри</td></tr>
+        <tr><td class="from">≤ 10 %</td><td class="arrow">→</td><td>блимає червона батарея в куті</td></tr>
+        <tr><td class="from">RGB 48</td><td class="arrow">→</td><td>помаранчевий — заряджається, зелений — заряджено, червоний блимає — розряджається</td></tr>
+      </table>
     </div>
 
     <div class="card">
@@ -145,8 +208,8 @@ ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px}
       <table>
         <tr><td class="from">◀ ▲ ▼ ▶</td><td class="arrow">→</td><td>стрілки (4 2 8 6 на телефоні)</td></tr>
         <tr><td class="from">OK</td><td class="arrow">→</td><td>центральна кнопка / «5»</td></tr>
-        <tr><td class="from">Назад, тап</td><td class="arrow">→</td><td>ліва софт-клавіша</td></tr>
-        <tr><td class="from">Назад, ½ с</td><td class="arrow">→</td><td>права софт-клавіша</td></tr>
+        <tr><td class="from">7-ма кнопка</td><td class="arrow">→</td><td>ліва софт-клавіша</td></tr>
+        <tr><td class="from">Назад</td><td class="arrow">→</td><td>права софт-клавіша</td></tr>
         <tr><td class="from">Назад, 2 с</td><td class="arrow">→</td><td>вийти в список ігор</td></tr>
       </table>
     </div>
@@ -155,31 +218,35 @@ ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px}
   <section class="warn">
     <b>Перед пайкою:</b>
     <ul style="margin-top:6px">
-      <li>Плата має бути з PSRAM: на чипі напис <b>FH4R2</b> (або N…R2/R8). Без PSRAM консоль покаже «PSRAM не знайдено».</li>
-      <li>GPIO 11 і 12 спільні для дисплея та SD: від піна йде один дріт, а від нього відгалуження до обох модулів. Усі дроти дисплея й SD — на правому боці плати.</li>
-      <li>Режим прошивки тепер не через OK, а через кнопку <b>BOOT на самій платі</b>: затисни BOOT, встав кабель, відпусти.</li>
-      <li>Перш ніж вставляти USB для прошивки, вимкни вимикач, щоб USB і батарея не працювали одночасно.</li>
-      <li>GPIO 43/44 (TX/RX) вільні — не чіпай їх, знадобляться для налагодження.</li>
+      <li>На пін <b>5V</b> батарею більше не паяй — вона тепер іде на B+/B− ззаду. Якщо дріт уже стоїть на 5V від старої схеми, перенеси його.</li>
+      <li>Не паяй нічого на площадки <b>45 і 46</b>: від них залежить, чи запуститься плата. GPIO 3 теж не чіпай — на ньому дільник USB плати.</li>
+      <li>GPIO 11 і 12 спільні для дисплея та SD: від піна один дріт з відгалуженням до обох модулів.</li>
+      <li>Режим прошивки: затисни BOOT (або сьому кнопку), встав кабель, відпусти.</li>
+      <li>Вільні для майбутнього: TX (43) і площадки 15, 17, 18, 21, 33–42, 47.</li>
       <li>Якщо картинка «сніжить» на довгих дротах — у <code>bz_config.h</code> зміни <code>TFT_SPI_FREQ</code> на 40000000.</li>
     </ul>
   </section>
 </div>
 
 <script>
-const L=[["TX",null,"вільний (GPIO 43)"],["RX",null,"вільний (GPIO 44)"],["1","--w-btn","кнопка ▲"],["2","--w-btn","кнопка ▼"],["3","--w-snd","звук: п'єзо або динамік"],["4","--w-btn","кнопка ◀"],["5","--w-btn","кнопка ▶"],["6","--w-btn","кнопка OK"],["7","--w-btn","кнопка Назад"]];
-const R=[["5V","--w-5v","від вимикача (батарея)"],["GND","--w-gnd","дисплей, SD, кнопки, зарядка"],["3V3","--w-3v3","дисплей VCC · RES · BLK, SD VDD"],["13","--w-miso","SD MISO"],["12","--w-sck","дисплей SCL + SD CLK"],["11","--w-mosi","дисплей SDA + SD MOSI"],["10","--w-tcs","дисплей CS"],["9","--w-dc","дисплей DC"],["8","--w-sdcs","SD CS"]];
-const NS="http://www.w3.org/2000/svg",g=document.getElementById("pins");
-function el(t,a,txt){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(txt!=null)e.textContent=txt;g.appendChild(e);return e}
-function side(list,left){list.forEach(([n,c,d],i)=>{
-  const y=72+i*42,col=c?`var(${c})`:"var(--line)";
-  el("circle",{cx:left?395:565,cy:y,r:9,fill:"var(--pad)"});
-  el("circle",{cx:left?395:565,cy:y,r:4,fill:"var(--pcb)"});
-  el("text",{x:left?412:548,y:y+4,"text-anchor":left?"start":"end",style:"fill:#e8efe9;font-size:12px;font-weight:600"},n);
-  el("path",{d:`M${left?386:574} ${y} H${left?250:710}`,stroke:col,"stroke-width":5,"stroke-linecap":"round",fill:"none","stroke-dasharray":c?"":"2 8"});
-  el("text",{x:left?240:720,y:y-6,"text-anchor":left?"end":"start",style:"font-weight:600"+(c?"":";fill:var(--sub)")},/^\d+$/.test(n)?"GPIO "+n:n);
-  el("text",{x:left?240:720,y:y+12,"text-anchor":left?"end":"start",style:"fill:var(--sub);font-size:12px;font-family:var(--sans)"},d);
+const L=[["TX",null,"вільний (GPIO 43)"],["RX","--w-snd","звук: п'єзо або динамік"],["1","--w-batt","рівень заряду (дільник з B+)"],["2","--w-btn","кнопка ▼"],["3",null,"не чіпати: дільник USB на платі"],["4","--w-btn","кнопка ◀"],["5","--w-btn","кнопка ▶"],["6","--w-btn","кнопка OK"],["7","--w-btn","кнопка Назад"]];
+const R=[["5V",null,"нічого (вхід USB)"],["GND","--w-gnd","дисплей, SD, кнопки"],["3V3","--w-3v3","дисплей VCC · RES, SD VDD"],["13","--w-miso","SD MISO"],["12","--w-sck","дисплей SCL + SD CLK"],["11","--w-mosi","дисплей SDA + SD MOSI"],["10","--w-tcs","дисплей CS"],["9","--w-dc","дисплей DC"],["8","--w-sdcs","SD CS"]];
+const NS="http://www.w3.org/2000/svg";
+function mk(g,t,a,txt){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(txt!=null)e.textContent=txt;g.appendChild(e);return e}
+function side(g,list,left,y0,dy,padFill){list.forEach(([n,c,d],i)=>{
+  const y=y0+i*dy,col=c?`var(${c})`:"var(--line)";
+  mk(g,"circle",{cx:left?395:565,cy:y,r:9,fill:padFill?padFill(n):"var(--pad)"});
+  mk(g,"circle",{cx:left?395:565,cy:y,r:4,fill:"var(--pcb)"});
+  mk(g,"text",{x:left?412:548,y:y+4,"text-anchor":left?"start":"end",style:"fill:#e8efe9;font-size:12px;font-weight:600"},n);
+  mk(g,"path",{d:`M${left?386:574} ${y} H${left?250:710}`,stroke:col,"stroke-width":5,"stroke-linecap":"round",fill:"none","stroke-dasharray":c?"":"2 8"});
+  mk(g,"text",{x:left?240:720,y:y-6,"text-anchor":left?"end":"start",style:"font-weight:600"+(c?"":";fill:var(--sub)")},/^\d+$/.test(n)?"GPIO "+n:n);
+  mk(g,"text",{x:left?240:720,y:y+12,"text-anchor":left?"end":"start",style:"fill:var(--sub);font-size:12px;font-family:var(--sans)"},d);
 });}
-side(L,true);side(R,false);
+side(document.getElementById("pins"),L,true,72,42);side(document.getElementById("pins"),R,false,72,42);
+const BL=[["38",null,"вільна"],["37",null,"вільна"],["34",null,"вільна"],["33",null,"вільна"],["21",null,"вільна"],["18",null,"вільна"],["17",null,"вільна"],["16","--w-bl","BLK дисплея (яскравість)"],["15",null,"вільна"],["14","--w-btn","кнопка ▲"]];
+const BR=[["36",null,"вільна"],["35",null,"вільна"],["48",null,"RGB-світлодіод (уже на платі)"],["47",null,"вільна"],["46",null,"не паяти"],["45",null,"не паяти"],["42",null,"вільна"],["41",null,"вільна"],["40",null,"вільна"],["39",null,"вільна"]];
+const warnPad=n=>["45","46"].includes(n)?"var(--w-5v)":"var(--pad)";
+side(document.getElementById("back"),BL,true,150,35,warnPad);side(document.getElementById("back"),BR,false,150,35,warnPad);
 const sp=document.getElementById("sdpads");
 for(let i=0;i<8;i++){const x=48+i*24;
   const r=document.createElementNS(NS,"rect");Object.entries({x,y:40,width:14,height:46,rx:2,fill:[0,7].includes(i)?"var(--line)":"var(--pad)"}).forEach(([k,v])=>r.setAttribute(k,v));sp.appendChild(r);

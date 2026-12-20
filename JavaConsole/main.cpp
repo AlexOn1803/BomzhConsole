@@ -1,7 +1,8 @@
 // BomzhConsole Java — J2ME (MIDP 2.0) games on ESP32-S3 SuperMini.
 // Jars live on the SD card in /java. The menu lists them; the chosen one runs in the bzjvm virtual machine.
-// Buttons in a game:  ◀▲▼▶ — arrows,  OK — fire (5),
-//                     Back tap — left soft key, Back hold ½ s — right soft key, Back hold 2 s — leave the game.
+// Buttons in a game:  ◀▲▼▶ — arrows,  OK — fire (5),  7th button — left soft key,
+//                     Back — right soft key, Back held 2 s — leave the game.
+// Power: battery level on GPIO1 (divider from B+), USB / charging from GPIO3, RGB LED on GPIO48 shows the state.
 #include <Arduino.h>
 #include <SD.h>
 #include <esp_heap_caps.h>
@@ -21,6 +22,7 @@ namespace vm { bool boot(const char*, const char*, size_t, const char*, const ch
 bool pngDecode(const uint8_t* d, size_t n, int* W, int* H, uint16_t** px, uint8_t** alpha, uint8_t** ix, uint16_t** pal565, uint8_t** palA, int* npal);
 
 static std::string saveDir;           // /sd/java/save/<game>
+static void drawOverlay();
 static std::string jarPath;
 
 // ---------- host services ----------
@@ -64,31 +66,102 @@ void host_present(const uint16_t* px, int w, int h) {
   int cw = std::min(w - sx, gfx::W), ch = std::min(h - sy, gfx::H);
   if (ox < 0) ox = 0; if (oy < 0) oy = 0;
   for (int y = 0; y < ch; y++) memcpy(gfx::fb + (oy + y) * gfx::W + ox, px + (sy + y) * w + sx, cw * 2);
+  drawOverlay();
   present();
 }
 
+// ---------- power: battery, USB, LED, backlight ----------
+static int battMv = 0, battPct = -1; static bool usbIn = false, usbShown = false;
+static uint32_t lastPower = 0, toastUntil = 0, lastInput = 0;
+static bool dimmed = false;
+static int pctFromMv(int mv) {                      // Li-ion resting curve
+  static const int T[][2] = {{4180, 100}, {4100, 92}, {4000, 80}, {3900, 66}, {3800, 50}, {3750, 40}, {3700, 30}, {3650, 20}, {3600, 12}, {3500, 5}, {3300, 0}};
+  if (mv >= T[0][0]) return 100;
+  for (int i = 1; i < 11; i++) if (mv >= T[i][0]) return T[i][1] + (T[i - 1][1] - T[i][1]) * (mv - T[i][0]) / (T[i - 1][0] - T[i][0]);
+  return 0;
+}
+static void setBacklight(int duty) {
+#if PIN_TFT_BL >= 0
+  ledcWrite(PIN_TFT_BL, duty);
+#endif
+}
+static void powerInit() {
+  analogReadResolution(12);
+  analogSetPinAttenuation(PIN_BATT, ADC_11db);
+  analogSetPinAttenuation(PIN_USB_DET, ADC_11db);
+#if PIN_TFT_BL >= 0
+  ledcAttach(PIN_TFT_BL, 5000, 8); setBacklight(255);
+#endif
+  lastInput = millis();
+}
+static void powerUpdate() {
+  uint32_t t = millis();
+  if (t - lastPower < 500 && battPct >= 0) return;
+  lastPower = t;
+  int mv = 0; for (int i = 0; i < 8; i++) mv += analogReadMilliVolts(PIN_BATT); mv = mv * 2 / 8;   // divider 1:2
+  battMv = battMv ? (battMv * 7 + mv) / 8 : mv;
+  battPct = pctFromMv(battMv);
+  bool usb = analogReadMilliVolts(PIN_USB_DET) > 1600;
+  if (usb && !usbIn) toastUntil = t + 2500;            // cable just plugged in
+  usbIn = usb;
+  bool blink = (t / 500) & 1;
+  if (usbIn) { if (battPct >= 98) rgbLedWrite(PIN_RGB_LED, 0, 24, 0); else rgbLedWrite(PIN_RGB_LED, 28, 10, 0); }
+  else if (battPct >= 0 && battPct <= 10) rgbLedWrite(PIN_RGB_LED, blink ? 30 : 0, 0, 0);
+  else rgbLedWrite(PIN_RGB_LED, 0, 0, 0);
+  // dim the screen after 2 minutes without buttons (saves the battery)
+  if (!dimmed && t - lastInput > 120000) { dimmed = true; setBacklight(50); }
+}
+static void inputSeen() { lastInput = millis(); if (dimmed) { dimmed = false; setBacklight(255); } }
+
+// small battery icon at (x,y), 22×11
+static void drawBattery(int x, int y, bool withText) {
+  using namespace gfx;
+  uint16_t c = usbIn ? pal::GREEN : battPct <= 10 ? pal::RED : battPct <= 25 ? pal::AMBER : pal::TXT;
+  fill(x - 1, y - 1, 24 + (withText ? 34 : 0), 13, pal::BG);
+  strokeRect(x, y, 20, 11, c);
+  fill(x + 20, y + 3, 2, 5, c);
+  int w = battPct < 0 ? 0 : (16 * battPct + 50) / 100;
+  if (w > 0) fill(x + 2, y + 2, w, 7, c);
+  if (usbIn) { tri(x + 11, y - 1, x + 6, y + 6, x + 10, y + 6, pal::YELLOW); tri(x + 10, y + 5, x + 14, y + 5, x + 9, y + 12, pal::YELLOW); }
+  if (withText && battPct >= 0) text(std::to_string(battPct) + "%", x + 26, y + 10, c, F11);
+}
+static void drawOverlay() {                             // on top of a game frame
+  using namespace gfx;
+  uint32_t t = millis();
+  if (t < toastUntil) {
+    fillRound(W / 2 - 70, 8, 140, 26, 8, pal::PANEL);
+    strokeRect(W / 2 - 70, 8, 140, 26, pal::GREEN);
+    drawBattery(W / 2 - 60, 16, false);
+    text("Заряджається " + std::to_string(battPct < 0 ? 0 : battPct) + "%", W / 2 - 32, 26, pal::TXT, F11);
+  } else if (!usbIn && battPct >= 0 && battPct <= 10 && ((t / 700) & 1)) {
+    drawBattery(W - 26, 4, false);
+  }
+}
+
 // ---------- buttons → J2ME key events ----------
-static const uint8_t PINS[6] = {PIN_BTN_UP, PIN_BTN_DOWN, PIN_BTN_LEFT, PIN_BTN_RIGHT, PIN_BTN_OK, PIN_BTN_BACK};
-static const int CODES[5] = {-1, -2, -3, -4, -5};
+// 0 ▲, 1 ▼, 2 ◀, 3 ▶, 4 OK, 5 Back, 6 7th button
+static const uint8_t PINS[7] = {PIN_BTN_UP, PIN_BTN_DOWN, PIN_BTN_LEFT, PIN_BTN_RIGHT, PIN_BTN_OK, PIN_BTN_BACK, PIN_BTN_SOFT};
+static const int CODES[7] = {-1, -2, -3, -4, -5, -7, -6};
 static std::deque<int> evq;
-static bool held[6]; static uint32_t changedAt[6], pressedAt[6], repeatAt[6];
+static bool held[7]; static uint32_t changedAt[7], pressedAt[7], repeatAt[7];
 static bool backLongDone;
 static bool exitDialog();
 
 static void scanButtons() {
   uint32_t t = millis();
-  for (int i = 0; i < 6; i++) {
+  powerUpdate();
+  for (int i = 0; i < 7; i++) {
     bool down = digitalRead(PINS[i]) == LOW;
     if (down != held[i] && t - changedAt[i] >= 12) {   // debounce
       held[i] = down; changedAt[i] = t;
-      if (i < 5) {
-        evq.push_back((down ? 0x10000 : 0x20000) | (CODES[i] & 0xffff));
-        if (down) { pressedAt[i] = t; repeatAt[i] = t + 400; }
-      } else if (down) { pressedAt[i] = t; backLongDone = false; }
-      else if (!backLongDone) {                        // Back released: soft keys
-        int code = (t - pressedAt[i] < 500) ? -6 : -7;
-        evq.push_back(0x10000 | (code & 0xffff)); evq.push_back(0x20000 | (code & 0xffff));
+      if (down) inputSeen();
+      if (i == 5) {                                     // Back: key on release (a long hold means "leave")
+        if (down) { pressedAt[i] = t; backLongDone = false; }
+        else if (!backLongDone) { evq.push_back(0x10000 | (CODES[i] & 0xffff)); evq.push_back(0x20000 | (CODES[i] & 0xffff)); }
+        continue;
       }
+      evq.push_back((down ? 0x10000 : 0x20000) | (CODES[i] & 0xffff));
+      if (down) { pressedAt[i] = t; repeatAt[i] = t + 400; }
     }
     if (held[i] && i < 5 && t >= repeatAt[i]) { evq.push_back(0x30000 | (CODES[i] & 0xffff)); repeatAt[i] = t + 90; }
   }
@@ -98,7 +171,7 @@ static void scanButtons() {
   }
 }
 static bool anyChange() {
-  for (int i = 0; i < 6; i++) if ((digitalRead(PINS[i]) == LOW) != held[i]) return true;
+  for (int i = 0; i < 7; i++) if ((digitalRead(PINS[i]) == LOW) != held[i]) return true;
   return false;
 }
 int host_poll_event() {
@@ -122,7 +195,7 @@ static bool exitDialog() {
   bool yes = confirmExit();
   memcpy(gfx::fb, saved, nb);
   present();
-  for (int i = 0; i < 6; i++) held[i] = digitalRead(PINS[i]) == LOW;   // ignore buttons used in the dialog
+  for (int i = 0; i < 7; i++) held[i] = digitalRead(PINS[i]) == LOW;   // ignore buttons used in the dialog
   evq.clear();
   return yes;
 }
@@ -187,7 +260,7 @@ static void drawMenu(int sel, int top) {
   fill(0, 0, W, H, pal::BG);
   fill(0, 0, W, 36, pal::PANEL);
   text("Java-ігри", 10, 25, pal::AMBER, F16B);
-  text(std::to_string(jars.size()), W - 10, 24, pal::DIM, F12, RIGHT);
+  drawBattery(W - 62, 13, true);
   if (jars.empty()) {
     auto ls = wrap(sdReady() ? "Поклади .jar файли в папку /java на SD-картці" : "SD-картка не знайдена", W - 40, F12);
     int y = 140; for (auto& l : ls) { text(l, W / 2, y, pal::TXT, F12, CENTER); y += 18; }
@@ -217,7 +290,13 @@ static int menu() {
   drawMenu(sel, top);
   while (true) {
     int k = inputGet();
-    if (k < 0) { delay(10); continue; }
+    if (k < 0) {
+      delay(10);
+      static uint32_t lastDraw = 0;
+      if (millis() - lastDraw > 1000) { lastDraw = millis(); int oldPct = battPct; bool oldUsb = usbIn; powerUpdate(); if (oldPct != battPct || oldUsb != usbIn) drawMenu(sel, top); }
+      continue;
+    }
+    inputSeen();
     if (jars.empty()) continue;
     if (k == K_UP) sel = (sel + jars.size() - 1) % jars.size();
     else if (k == K_DOWN) sel = (sel + 1) % jars.size();
@@ -247,15 +326,17 @@ static void loading(const std::string& name) {
   fill(0, 0, W, H, pal::BG);
   text(fit(name, W - 20, F16B), W / 2, 150, pal::AMBER, F16B, CENTER);
   text("Завантаження…", W / 2, 176, pal::SUB, F12, CENTER);
-  text("Назад: тап — ліва софт-клавіша,", W / 2, 260, pal::DIM, F11, CENTER);
-  text("½ с — права, 2 с — вийти", W / 2, 276, pal::DIM, F11, CENTER);
+  text("7-ма кнопка — ліва софт-клавіша", W / 2, 252, pal::DIM, F11, CENTER);
+  text("Назад — права, тримати 2 с — вийти", W / 2, 268, pal::DIM, F11, CENTER);
   present();
 }
 
 void setup() {
   Serial.begin(115200);
   consoleBegin("java");
-  for (int i = 0; i < 6; i++) pinMode(PINS[i], INPUT_PULLUP);
+  for (int i = 0; i < 7; i++) pinMode(PINS[i], INPUT_PULLUP);
+  powerInit();
+  powerUpdate();
   if (!psramFound()) {
     gfx::fill(0, 0, gfx::W, gfx::H, pal::BG);
     gfx::text("PSRAM не знайдено", gfx::W / 2, 150, pal::RED, F13B, gfx::CENTER);
@@ -273,7 +354,7 @@ void setup() {
   mkdir(saveDir.c_str(), 0755);
   for (auto& x : jars) free(x.icon);
   loading(j.name);
-  for (int i = 0; i < 6; i++) held[i] = digitalRead(PINS[i]) == LOW;
+  for (int i = 0; i < 7; i++) held[i] = digitalRead(PINS[i]) == LOW;
   // the interpreter and the GC's stack scan want a big stack of their own
   xTaskCreatePinnedToCore(vmTask, "jvm", 40 * 1024, nullptr, 1, nullptr, 1);
 }
