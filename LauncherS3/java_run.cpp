@@ -121,7 +121,20 @@ static bool exitDialog() {
   const size_t nb = gfx::W * gfx::H * 2;
   memcpy(saved, gfx::fb, nb);
   inputClear();
-  bool yes = confirmExit();
+  // own dialog: a Java game saves only when it does so itself (unlike our games)
+  std::string opts[2] = {"Вийти", "Грати далі"};
+  int sel = 1; bool first = true, yes = false;
+  for (;;) {
+    uiDialog("МЕНЮ", "Вийти до списку ігор?\nЗбережеться лише те, що гра зберегла сама.", opts, 2, sel, first);
+    first = false;
+    present();
+    int k;
+    while ((k = inputGet()) < 0) delay(10);
+    if (k == K_LEFT || k == K_RIGHT || k == K_UP || k == K_DOWN) { sel ^= 1; sfxClick(); }
+    if (k == K_OK) { yes = sel == 0; break; }
+    if (k == K_BACK) { yes = false; break; }
+  }
+  inputClear();
   memcpy(gfx::fb, saved, nb);
   present();
   for (int i = 0; i < 7; i++) held[i] = digitalRead(PINS[i]) == LOW;   // ignore buttons used in the dialog

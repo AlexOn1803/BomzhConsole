@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Консоль ESP32-S3 — схема підключення</title>
+<meta name="claude:search" content="Interactive wiring viewer for a handheld game console built on an ESP32-S3 SuperMini. Tap a wire, pin or module to highlight where it goes; tabs show a wiring view, a schematic with net labels, a checklist of connections, a parts list, step-by-step assembly and screenshots of the console screens. Like an interactive breadboard or pinout guide.">
+<style>
+:root{color-scheme:light;--bg:#f3f0e8;--ink:#1d1b18;--muted:#6b665c;--card:#fffdf8;--line:#d8d1c2;--acc:#b4410c}
+*{box-sizing:border-box;min-width:0}
+button,select,input{color:#1d1b18;font-family:inherit}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);-webkit-text-size-adjust:100%;overflow-x:clip}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+header{padding:16px 16px 4px}
+h1{font-size:20px;margin:0 0 4px;letter-spacing:-.2px}
+.sub{color:var(--muted);font-size:13px;line-height:1.45}
+.bar{display:flex;flex-wrap:wrap;gap:8px;padding:10px 16px 6px}
+.seg{display:inline-flex;flex-wrap:wrap;background:#e7e1d3;border-radius:11px;padding:3px}
+.seg button{border:0;background:transparent;padding:8px 12px;border-radius:8px;font-size:14px;cursor:pointer;min-height:40px}
+.seg button.on{background:var(--card);box-shadow:0 1px 3px rgba(0,0,0,.16);font-weight:600}
+.view{display:none;padding:4px 16px 28px}
+.view.on{display:block}
+.tools{display:flex;gap:6px;align-items:center;margin:6px 0 8px;flex-wrap:wrap}
+.tools button{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:6px 12px;font-size:15px;cursor:pointer;min-height:40px;min-width:44px}
+.tools .hint{color:var(--muted);font-size:12px;margin-left:4px}
+.vp{background:#fff;border:1px solid var(--line);border-radius:12px;overflow:auto;height:62vh;min-height:320px;-webkit-overflow-scrolling:touch}
+.vp svg{display:block}
+.info{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-top:10px;font-size:14px;line-height:1.45}
+.info h3{margin:0 0 6px;font-size:15px;display:flex;align-items:center;gap:8px}
+.info ul{margin:4px 0 0;padding-left:18px}
+.sw-c{display:inline-block;width:22px;height:6px;border-radius:3px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 10px 6px 8px;font-size:12.5px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;min-height:34px}
+.chip i{width:14px;height:5px;border-radius:3px;display:inline-block}
+.chip.on{outline:2px solid var(--ink)}
+.net{transition:opacity .15s}
+svg.hassel .net,svg.hassel .tag{opacity:.12}
+svg.hassel .net.sel,svg.hassel .tag.sel{opacity:1}
+svg.hassel .net.sel .wv{stroke-width:4.5}
+svg.hassel .comp{opacity:.45}
+svg.hassel .comp.sel{opacity:1}
+.wv{fill:none;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.hit{fill:none;stroke:transparent;stroke-width:14;cursor:pointer}
+.comp,.tag{cursor:pointer}
+.ct{font-size:13px;font-weight:700;fill:#1d1b18}
+.cs{font-size:10.5px;fill:#5a554c}
+.pl{font-size:11px;fill:#1d1b18;font-weight:600}
+table{border-collapse:collapse;width:100%;font-size:14px;background:var(--card);border-radius:12px;overflow:hidden;border:1px solid var(--line)}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid #ece6d8;vertical-align:top}
+th{background:#ece6d8;font-size:12.5px;color:#4d483f}
+tr.done td{color:#9a9488;text-decoration:line-through}
+tr.done td:first-child{text-decoration:none}
+td input{width:22px;height:22px}
+.prog{font-size:13px;color:var(--muted);margin:6px 0 10px}
+.pbar{height:10px;background:#e7e1d3;border-radius:6px;overflow:hidden;max-width:420px;margin:6px 0 12px}.pbar i{display:block;height:100%;background:#2e9d57;width:0}
+.doc{max-width:860px}
+.doc h2{font-size:17px;margin:22px 0 8px}
+.doc p,.doc li{font-size:14.5px;line-height:1.55}
+.warn{background:#fff1e6;border:1px solid #f3c7a5;border-radius:12px;padding:10px 14px}
+.ok{background:#eef7ee;border:1px solid #bfdcbf;border-radius:12px;padding:10px 14px}
+code{background:#ece6d8;padding:1px 5px;border-radius:5px;font-size:13px}
+.shots{display:flex;flex-wrap:wrap;gap:16px}
+.shot{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;width:270px}
+.shot img{width:240px;height:320px;image-rendering:pixelated;display:block;border-radius:4px;background:#0e1218}
+.shot b{display:block;margin-top:8px;font-size:14px}
+.shot span{font-size:12.5px;color:var(--muted);line-height:1.4;display:block;margin-top:2px}
+.scroll{overflow-x:auto}
+.wpb{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:6px 12px;font-size:14px;cursor:pointer;min-height:40px}
+#asmSel{font-size:14px;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--card);max-width:100%;min-height:40px}
+.opt{font-size:11px;background:#ffe9cc;color:#a24a00;border-radius:6px;padding:1px 6px;margin-left:4px;white-space:nowrap}
+</style>
+</head>
+<body>
+<header>
+  <h1>Консоль на ESP32-S3 — схема підключення</h1>
+  <div class="sub"><b>ESP32-S3 SuperMini (FH4R2)</b> · дисплей 2.0″ ST7789V (GMT020-02) · microSD · 7 кнопок · динамік через AO3400 · вібромотор · батарея BL-5C на вбудованій зарядці плати. Один лаунчер: ігри консолі + Java-ігри. Торкнись дроту, піна чи модуля, щоб побачити, куди він іде.</div>
+</header>
+<div class="bar">
+  <div class="seg" id="viewSeg">
+    <button data-v="wiring" class="on">Монтажна</button>
+    <button data-v="schem">Принципова</button>
+    <button data-v="table">Таблиця з'єднань</button>
+    <button data-v="parts">Деталі ✓</button>
+    <button data-v="asm">Збирання</button>
+    <button data-v="screen">Екран</button>
+    <button data-v="notes">Як працює</button>
+  </div>
+</div>
+
+<section class="view on" id="v-wiring">
+  <div class="tools">
+    <button id="zIn" aria-label="Збільшити">＋</button><button id="zOut" aria-label="Зменшити">－</button><button id="zFit">Вмістити</button>
+    <span class="hint">Гортай схему пальцем. Вибраний провід підсвічується, решта тьмяніє. Мітки GND і 3V3 — спільні дроти землі й живлення.</span>
+  </div>
+  <div class="vp" id="vpW"></div>
+  <div class="info" id="infoW"></div>
+  <div class="chips" id="chipsW"></div>
+</section>
+
+<section class="view" id="v-schem">
+  <div class="tools">
+    <button id="sIn" aria-label="Збільшити">＋</button><button id="sOut" aria-label="Зменшити">－</button><button id="sFit">Вмістити</button>
+    <span class="hint">Кожен модуль окремо, біля виводу — назва дроту. Однакові назви з'єднані між собою.</span>
+  </div>
+  <div class="vp" id="vpS"></div>
+</section>
+
+<section class="view" id="v-table">
+  <div class="prog" id="prog"></div>
+  <div class="pbar"><i id="progBar"></i></div>
+  <div class="scroll"><table id="tbl"></table></div>
+</section>
+
+<section class="view" id="v-parts"><div class="doc" id="parts"></div></section>
+
+<section class="view" id="v-asm"><div class="doc" style="max-width:1100px">
+  <h2 style="margin-top:6px">Збирання крок за кроком</h2>
+  <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:4px 0 8px">
+    <button class="wpb" id="asmPrev" type="button">◀ Назад</button>
+    <select id="asmSel"></select>
+    <button class="wpb" id="asmNext" type="button">Далі ▶</button>
+  </div>
+  <div id="asmText" style="margin:0 0 8px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:14px;line-height:1.5"></div>
+  <div class="vp" id="vpA" style="height:58vh"></div>
+</div></section>
+
+<section class="view" id="v-screen">
+  <div class="sub" style="margin:4px 0 12px">Ці кадри намальовані справжнім кодом лаунчера на ПК (та сама графіка й шрифти, що на консолі), Java-ігри — нашою Java-машиною. Дисплей 240×320, масштаб 1:1.</div>
+  <div class="shots" id="shots"></div>
+</section>
+
+<section class="view" id="v-notes"><div class="doc" id="notes"></div></section>
+
+<script>
+{
+/* ---------- data: modules and pins (coordinates in schematic units) ---------- */
+const NETS = {
+  SCK:{c:'#c9a400',n:'SCK — такт SPI',d:'GPIO 12 → дисплей SCL і SD CLK (пін 5). Один дріт від плати з відгалуженням до обох модулів.'},
+  MOSI:{c:'#2463d1',n:'MOSI — дані SPI',d:'GPIO 11 → дисплей SDA і SD MOSI (пін 3).'},
+  MISO:{c:'#1e9a4a',n:'MISO — дані з SD',d:'GPIO 13 → SD MISO (пін 7). Дисплею не потрібен.'},
+  TCS:{c:'#8a3fd1',n:'CS дисплея',d:'GPIO 10 → CS дисплея.'},
+  DC:{c:'#e05a8a',n:'DC дисплея',d:'GPIO 9 → DC дисплея (команда / дані).'},
+  SDCS:{c:'#0f9aa6',n:'CS SD-карти',d:'GPIO 8 → SD CS (пін 2).'},
+  BL:{c:'#7b8794',n:'BLK — підсвітка',d:'Площадка 16 ззаду → BLK дисплея. Консоль сама притемнює екран через 2 хвилини без натискань. Можна просто на 3V3 — тоді без притемнення.',opt:1},
+  UP:{c:'#a0522d',n:'Кнопка ▲',d:'Площадка 14 ззаду → кнопка ▲, друга нога кнопки на GND.'},
+  DOWN:{c:'#8b6b3a',n:'Кнопка ▼',d:'GPIO 2 → кнопка ▼, друга нога на GND.'},
+  LEFT:{c:'#6d5a3a',n:'Кнопка ◀',d:'GPIO 4 → кнопка ◀, друга нога на GND.'},
+  RIGHT:{c:'#9c7a4f',n:'Кнопка ▶',d:'GPIO 5 → кнопка ▶, друга нога на GND.'},
+  OK:{c:'#b38b59',n:'Кнопка OK',d:'GPIO 6 → кнопка OK, друга нога на GND.'},
+  BACK:{c:'#7d4e24',n:'Кнопка Назад',d:'GPIO 7 → кнопка Назад, друга нога на GND.'},
+  SOFT:{c:'#c47b2b',n:'7-ма кнопка (GPIO 0)',d:'Паралельно кнопці BOOT на платі: ніжка BOOT, що йде на GPIO 0, → кнопка. Ліва софт-клавіша в Java-іграх. Якщо тримати під час ввімкнення — режим прошивки.'},
+  SPK:{c:'#d0409a',n:'Звук — затвор AO3400',d:'RX (GPIO 44) → затвор (G) AO3400 і резистор 100 кОм на GND. Резистор не дає динаміку пищати під час запуску.'},
+  SPKD:{c:'#e889c0',n:'Динамік (−) → сток',d:'Мінус динаміка → сток (D) AO3400.'},
+  SPKP:{c:'#f2a7cf',n:'Динамік (+) через 27 Ом',d:'3V3 → резистор 22–33 Ом → плюс динаміка.'},
+  VIB:{c:'#8a5a00',n:'Вібро — затвор AO3400',d:'Площадка 17 ззаду → затвор (G) другого AO3400 і резистор 100 кОм на GND.'},
+  VIBD:{c:'#c08a2a',n:'Мотор (−) → сток',d:'Мінус мотора і анод діода → сток (D) AO3400.'},
+  BATP:{c:'#d7262e',n:'Батарея + через вимикач',d:'BL-5C + → вимикач → площадка B+ ззаду.'},
+  BSW:{c:'#ff6b4a',n:'Вимикач → B+',d:'Друга нога вимикача → B+ плати і верх дільника.'},
+  BATN:{c:'#3a3f3c',n:'Батарея −',d:'BL-5C − → площадка B− ззаду.'},
+  SENSE:{c:'#0a8f6a',n:'Рівень заряду',d:'Середня точка дільника 100к/100к з B+ → GPIO 1, і конденсатор 100 нФ на GND. Консоль показує відсотки.'},
+  GND:{c:'#3a3f3c',n:'GND — земля',d:'Спільна земля: плата, дисплей, SD, другі ноги всіх кнопок, витоки обох AO3400, нижні резистори.'},
+  V33:{c:'#d7262e',n:'3V3 — живлення',d:'3V3 плати → дисплей VCC і RES, SD VDD, динамік (через резистор), плюс вібромотора і катод діода біля нього.'},
+};
+// side: L R T B — where the wire leaves the pin
+const COMPS = {
+  esp:{t:'ESP32-S3 SuperMini',s:'вигляд спереду, USB угорі',x:620,y:120,w:170,h:440,board:1,d:'Головна плата. Ліворуч TX, RX, 1…7, праворуч 5V, GND, 3V3, 13…8. Кнопка BOOT на платі = GPIO 0.',pins:[]},
+  back:{t:'ESP32-S3 ззаду',s:'площадки знизу плати',x:620,y:630,w:170,h:360,board:1,d:'Нижній бік: B+ / B− для батареї, площадки GPIO. Використовуємо 14 (▲), 16 (підсвітка), 17 (вібро). Не паяти на 45, 46.',pins:[]},
+  disp:{t:'Дисплей GMT020-02',s:'ST7789V 240×320',x:1080,y:130,w:220,h:250,d:'2.0″ дисплей. Живлення 3V3, RES теж на 3V3 (скидання програмне).',pins:[]},
+  sd:{t:'microSD (перехідник)',s:'пальці 1…8',x:1080,y:440,w:220,h:240,d:'SD-карта на тій самій шині SPI, що й дисплей. Пальці 1 і 8 не паяти.',pins:[]},
+  bUP:{t:'▲',x:330,y:140,w:80,h:40,btn:1},bDOWN:{t:'▼',x:330,y:200,w:80,h:40,btn:1},bLEFT:{t:'◀',x:330,y:260,w:80,h:40,btn:1},
+  bRIGHT:{t:'▶',x:330,y:320,w:80,h:40,btn:1},bOK:{t:'OK',x:330,y:380,w:80,h:40,btn:1},bBACK:{t:'Назад',x:330,y:440,w:80,h:40,btn:1},bSOFT:{t:'7-ма',x:330,y:500,w:80,h:40,btn:1},
+  r2:{t:'27 Ом',x:190,y:603,w:70,h:24,d:'Резистор 22–33 Ом — обмежує струм динаміка.',pins:[['a','',190,615,'L','V33'],['b','',260,615,'R','SPKP']]},
+  spk:{t:'Динамік',s:'8 Ом',x:290,y:595,w:80,h:40,d:'Динамік від телефона.',pins:[['p','+',290,615,'L','SPKP'],['m','−',370,615,'R','SPKD']]},
+  q1:{t:'AO3400',s:'звук',x:400,y:640,w:70,h:66,d:'N-канальний MOSFET (SOT-23). G — затвор, D — сток, S — витік.',pins:[['d','D',435,640,'T','SPKD'],['g','G',470,673,'R','SPK'],['s','S',435,706,'B','GND']]},
+  r1:{t:'100к',x:495,y:690,w:30,h:56,vert:1,d:'Резистор 100 кОм затвор → GND.',pins:[['a','',510,690,'T','SPK'],['b','',510,746,'B','GND']]},
+  d1:{t:'1N4148',x:300,y:785,w:70,h:22,d:'Діод паралельно мотору. Смужка (катод) — до плюса мотора.',pins:[['k','K',300,796,'L','V33'],['a','A',370,796,'R','VIBD']]},
+  mot:{t:'Вібромотор',x:290,y:832,w:90,h:40,d:'Моторчик від телефона (монетка 10 мм або циліндрик), 3 В.',pins:[['p','+',290,852,'L','V33'],['m','−',380,852,'R','VIBD']]},
+  q2:{t:'AO3400',s:'вібро',x:400,y:880,w:70,h:66,d:'Другий MOSFET — для вібромотора.',pins:[['d','D',435,880,'T','VIBD'],['g','G',470,913,'R','VIB'],['s','S',435,946,'B','GND']]},
+  r3:{t:'100к',x:495,y:930,w:30,h:56,vert:1,d:'Резистор 100 кОм затвор → GND.',pins:[['a','',510,930,'T','VIB'],['b','',510,986,'B','GND']]},
+  sw:{t:'Вимикач',x:950,y:762,w:72,h:32,d:'Розриває «+» батареї. Зарядка йде, коли вимикач увімкнений.',pins:[['b','2',950,778,'L','BSW'],['a','1',1022,778,'R','BATP']]},
+  bat:{t:'BL-5C',s:'3,7 В ≈1000 мА·год',x:1120,y:870,w:120,h:80,d:'Акумулятор від телефона Nokia. Заряджається через USB-C самої плати (вбудована зарядка).',pins:[['p','+',1120,890,'L','BATP'],['m','−',1120,930,'L','BATN']]},
+  r4:{t:'100к',x:860,y:820,w:30,h:56,vert:1,d:'Верхній резистор дільника заряду.',pins:[['a','',875,820,'T','BSW'],['b','',875,876,'B','SENSE']]},
+  r5:{t:'100к',x:860,y:920,w:30,h:56,vert:1,d:'Нижній резистор дільника заряду.',pins:[['a','',875,920,'T','SENSE'],['b','',875,976,'B','GND']]},
+  c1:{t:'100н',x:920,y:920,w:30,h:50,vert:1,d:'Конденсатор 100 нФ — щоб показ заряду не стрибав.',pins:[['a','',935,920,'T','SENSE'],['b','',935,970,'B','GND']]},
+};
+// board pins: front
+[['TX',null,'вільний (GPIO 43)'],['RX','SPK','звук'],['1','SENSE','заряд'],['2','DOWN','▼'],['3',null,'не чіпати'],['4','LEFT','◀'],['5','RIGHT','▶'],['6','OK','OK'],['7','BACK','Назад']]
+  .forEach((p,i)=>COMPS.esp.pins.push([p[0],p[0],620,165+i*44,'L',p[1],p[2]]));
+[['5V',null,'нічого (вхід USB)'],['GND','GND',''],['3V3','V33',''],['13','MISO',''],['12','SCK',''],['11','MOSI',''],['10','TCS',''],['9','DC',''],['8','SDCS','']]
+  .forEach((p,i)=>COMPS.esp.pins.push([p[0],p[0],790,165+i*44,'R',p[1],p[2]]));
+COMPS.esp.pins.push(['BOOT','BOOT·0',645,120,'T','SOFT','кнопка BOOT = GPIO 0']);
+// board pads: back
+COMPS.back.pins.push(['B+','B+',655,630,'T','BSW','батарея +']);
+COMPS.back.pins.push(['B-','B−',755,630,'T','BATN','батарея −']);
+['38','37','34','33','21','18','17','16','15','14'].forEach((n,i)=>COMPS.back.pins.push([n,n,620,700+i*29,'L',{'14':'UP','16':'BL','17':'VIB'}[n]||null,'']));
+['36','35','48','47','46','45','42','41','40','39'].forEach((n,i)=>COMPS.back.pins.push([n,n,790,700+i*29,'R',null,{'45':'не паяти','46':'не паяти','48':'RGB-світлодіод'}[n]||'']));
+['GND','VCC','SCL','SDA','RES','DC','CS','BLK'].forEach((n,i)=>COMPS.disp.pins.push([n,n,1080,160+i*28,'L',{GND:'GND',VCC:'V33',SCL:'SCK',SDA:'MOSI',RES:'V33',DC:'DC',CS:'TCS',BLK:'BL'}[n],'']));
+[['1','DAT2',null],['2','CS','SDCS'],['3','MOSI','MOSI'],['4','VDD','V33'],['5','CLK','SCK'],['6','GND','GND'],['7','MISO','MISO'],['8','DAT1',null]]
+  .forEach((p,i)=>COMPS.sd.pins.push([p[0],p[0]+' '+p[1],1080,465+i*27,'L',p[2],'']));
+const BTN={bUP:'UP',bDOWN:'DOWN',bLEFT:'LEFT',bRIGHT:'RIGHT',bOK:'OK',bBACK:'BACK',bSOFT:'SOFT'};
+for(const k in BTN){const c=COMPS[k];c.d='Кнопка 6×6. Діагональні ноги: одна на GPIO, друга на GND.';c.pins=[['a','',c.x+c.w,c.y+20,'R',BTN[k]],['b','',c.x,c.y+20,'L','GND']]}
+
+/* wires: [net, from comp.pin, to comp.pin, waypoints (corner points)] */
+const WIRES=[
+  ['SCK','esp.12','disp.SCL',[[900,341],[900,216]]],
+  ['SCK','disp.SCL','sd.5',[[1066,216],[1066,573]]],
+  ['MOSI','esp.11','disp.SDA',[[920,385],[920,244]]],
+  ['MOSI','disp.SDA','sd.3',[[1071,244],[1071,519]]],
+  ['MISO','esp.13','sd.7',[[870,297],[870,627]]],
+  ['TCS','esp.10','disp.CS',[[940,429],[940,328]]],
+  ['DC','esp.9','disp.DC',[[960,473],[960,300]]],
+  ['SDCS','esp.8','sd.2',[[1000,517],[1000,492]]],
+  ['BL','back.16','disp.BLK',[[590,903],[590,604],[1012,604],[1012,356]]],
+  ['DOWN','esp.2','bDOWN.a',[[520,297],[520,220]]],
+  ['LEFT','esp.4','bLEFT.a',[[535,385],[535,280]]],
+  ['RIGHT','esp.5','bRIGHT.a',[[550,429],[550,340]]],
+  ['OK','esp.6','bOK.a',[[565,473],[565,400]]],
+  ['BACK','esp.7','bBACK.a',[[580,517],[580,460]]],
+  ['SOFT','esp.BOOT','bSOFT.a',[[645,96],[450,96],[450,520]]],
+  ['UP','back.14','bUP.a',[[575,961],[575,580],[440,580],[440,160]]],
+  ['SPK','esp.RX','q1.g',[[605,209],[605,592],[488,592],[488,673]]],
+  ['SPK','q1.g','r1.a',[[510,673]]],
+  ['SPKD','spk.m','q1.d',[[435,615]]],
+  ['SPKP','r2.b','spk.p',[]],
+  ['VIB','back.17','q2.g',[[560,874],[560,913]]],
+  ['VIB','q2.g','r3.a',[[510,913]]],
+  ['VIBD','mot.m','q2.d',[[435,852]]],
+  ['VIBD','d1.a','mot.m',[[392,796],[392,852]]],
+  ['BATP','bat.p','sw.a',[[1070,890],[1070,778]]],
+  ['BSW','sw.b','back.B+',[[930,778],[930,612],[655,612]]],
+  ['BSW','back.B+','r4.a',[[655,618],[875,618]]],
+  ['BATN','bat.m','back.B-',[[1090,930],[1090,622],[755,622]]],
+  ['SENSE','r4.b','r5.a',[]],
+  ['SENSE','r5.a','c1.a',[[875,898],[935,898]]],
+  ['SENSE','r4.b','esp.1',[[875,898],[830,898],[830,596],[600,596],[600,253]]],
+];
+const TAGS=['GND','V33'];   // drawn as labels at each pin
+
+/* ---------- helpers ---------- */
+const NS='http://www.w3.org/2000/svg';
+const el=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e};
+const tx=(p,x,y,s,cls,anchor)=>{const e=el('text',{x,y,class:cls||'pl','text-anchor':anchor||'start'},p);e.textContent=s;return e};
+function pinOf(ref){const [c,p]=ref.split('.');const pin=COMPS[c].pins.find(q=>q[0]===p);return {comp:c,id:p,x:pin[2],y:pin[3],side:pin[4],net:pin[5],label:pin[1]}}
+const OUT={L:[-1,0],R:[1,0],T:[0,-1],B:[0,1]};
+function wirePath(w){
+  const a=pinOf(w[1]),b=pinOf(w[2]);
+  const pts=[[a.x,a.y]];
+  for(const v of w[3])pts.push(v);
+  pts.push([b.x,b.y]);
+  // make it orthogonal: insert a corner where two consecutive points differ in both x and y
+  const o=[pts[0]];
+  for(let i=1;i<pts.length;i++){const p=o[o.length-1],q=pts[i];if(p[0]!==q[0]&&p[1]!==q[1]){const horizFirst=(i===1?['L','R'].includes(a.side):true);o.push(horizFirst?[q[0],p[1]]:[p[0],q[1]])}o.push(q)}
+  return 'M'+o.map(p=>p.join(' ')).join(' L');
+}
+function compNets(k){return [...new Set(COMPS[k].pins.map(p=>p[5]).filter(Boolean))]}
+
+/* ---------- wiring view ---------- */
+function buildWiring(host,opts){
+  opts=opts||{};
+  const svg=el('svg',{viewBox:'60 60 1300 990',width:1300,height:990});
+  host.innerHTML='';host.appendChild(svg);
+  el('rect',{x:60,y:60,width:1300,height:990,fill:'#fff'},svg);
+  // modules
+  const gC=el('g',{},svg);
+  for(const k in COMPS){
+    const c=COMPS[k];const g=el('g',{class:'comp','data-c':k},gC);
+    if(c.board){
+      el('rect',{x:c.x,y:c.y,width:c.w,height:c.h,rx:14,fill:'#1d4a33',stroke:'#2f6b4c','stroke-width':2},g);
+      tx(g,c.x+c.w/2,c.y+c.h/2-6,c.t.split(' ')[0],'ct','middle').style.fill='#e8efe9';
+      tx(g,c.x+c.w/2,c.y+c.h/2+10,k==='esp'?'S3 SuperMini':'ззаду','cs','middle').style.fill='#cfd6d2';
+      if(k==='esp'){el('rect',{x:c.x+50,y:c.y-14,width:70,height:30,rx:6,fill:'#9aa3a0'},g);tx(g,c.x+85,c.y+5,'USB-C','cs','middle');}
+      for(const p of c.pins){
+        const used=!!p[5];
+        el('circle',{cx:p[2],cy:p[3],r:7,fill:(['45','46'].includes(p[0])?'#e0761b':used?'#d9b45a':'#9aa39d'),stroke:'#0f2b1d','stroke-width':1},g);
+        const inside={L:[14,4,'start'],R:[-14,4,'end'],T:[0,20,'middle'],B:[0,-12,'middle']}[p[4]];
+        const t=tx(g,p[2]+inside[0],p[3]+inside[1],p[1],'pl',inside[2]);t.style.fill='#e8efe9';
+        if(!used&&p[6]){const ou={L:[-12,4,'end'],R:[12,4,'start'],T:[0,-10,'middle'],B:[0,20,'middle']}[p[4]];const n=tx(g,p[2]+ou[0],p[3]+ou[1],p[6],'cs',ou[2]);}
+      }
+    }else{
+      el('rect',{x:c.x,y:c.y,width:c.w,height:c.h,rx:c.btn?8:5,fill:c.btn?'#2b2b2b':'#f6f1e4',stroke:'#8d846f','stroke-width':1.2},g);
+      if(c.btn){el('circle',{cx:c.x+c.w/2,cy:c.y+c.h/2,r:11,fill:'#4a4a4a'},g);tx(g,c.x+c.w/2,c.y+c.h/2+4,c.t,'pl','middle').style.fill='#fff'}
+      else if(c.vert){tx(g,c.x+c.w+5,c.y+c.h/2+4,c.t,'cs')}
+      else{tx(g,c.x+c.w/2,c.y+(c.s?16:c.h/2+4),c.t,c.h>30?'ct':'cs','middle');if(c.s)tx(g,c.x+c.w/2,c.y+31,c.s,'cs','middle')}
+      for(const p of c.pins){
+        el('circle',{cx:p[2],cy:p[3],r:4.5,fill:p[5]?'#d9b45a':'#c9c2b0',stroke:'#6e6650'},g);
+        if(p[1]&&!c.board&&(k==='disp'||k==='sd'))tx(g,p[2]+10,p[3]+4,p[1],'pl');
+        else if(p[1]&&!c.btn){const ins={L:[8,4,'start'],R:[-8,4,'end'],T:[0,15,'middle'],B:[0,-8,'middle']}[p[4]];tx(g,p[2]+ins[0],p[3]+ins[1],p[1],'cs',ins[2])}
+      }
+    }
+    g.addEventListener('click',e=>{e.stopPropagation();select({comp:k},svg,opts)});
+  }
+  // wires
+  const gW=el('g',{},svg);
+  WIRES.forEach((w,i)=>{
+    const g=el('g',{class:'net','data-net':w[0],'data-w':i},gW);
+    const d=wirePath(w);
+    el('path',{d,class:'wv',stroke:NETS[w[0]].c,'stroke-dasharray':NETS[w[0]].opt?'7 5':''},g);
+    el('path',{d,class:'hit'},g);
+    g.addEventListener('click',e=>{e.stopPropagation();select({net:w[0]},svg,opts)});
+  });
+  // GND / 3V3 tags
+  for(const k in COMPS)for(const p of COMPS[k].pins){
+    if(!TAGS.includes(p[5]))continue;
+    const [dx,dy]=OUT[p[4]];const L=22;
+    const ex=p[2]+dx*L,ey=p[3]+dy*L;
+    const g=el('g',{class:'tag','data-net':p[5]},gW);
+    el('path',{d:`M${p[2]} ${p[3]} L${ex} ${ey}`,class:'wv',stroke:NETS[p[5]].c},g);
+    const lab=p[5]==='GND'?'GND':'3V3';
+    const bw=30,bx=dx<0?ex-bw:dx>0?ex:ex-bw/2,by=dy<0?ey-16:dy>0?ey:ey-8;
+    el('rect',{x:bx,y:by,width:bw,height:16,rx:4,fill:NETS[p[5]].c},g);
+    tx(g,bx+bw/2,by+12,lab,'cs','middle').style.fill='#fff';
+    g.addEventListener('click',e=>{e.stopPropagation();select({net:p[5]},svg,opts)});
+  }
+  svg.addEventListener('click',()=>select(null,svg,opts));
+  if(opts.highlight)applyHighlight(svg,opts.highlight);
+  return svg;
+}
+function applyHighlight(svg,h){
+  svg.classList.toggle('hassel',!!h);
+  svg.querySelectorAll('.sel').forEach(e=>e.classList.remove('sel'));
+  if(!h)return;
+  const nets=new Set(h.nets||[]),comps=new Set(h.comps||[]);
+  svg.querySelectorAll('.net,.tag').forEach(e=>{if(nets.has(e.dataset.net))e.classList.add('sel')});
+  svg.querySelectorAll('.comp').forEach(e=>{if(comps.has(e.dataset.c))e.classList.add('sel')});
+}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function netEnds(n){const out=[];for(const k in COMPS)for(const p of COMPS[k].pins)if(p[5]===n)out.push(COMPS[k].t+(p[1]?' · '+p[1]:''));return [...new Set(out)]}
+function select(s,svg,opts){
+  if(opts.static)return;
+  const info=document.getElementById('infoW');
+  document.querySelectorAll('#chipsW .chip').forEach(c=>c.classList.toggle('on',!!s&&c.dataset.net===s.net));
+  if(!s){applyHighlight(svg,null);info.innerHTML=defaultInfo;return}
+  if(s.net){
+    const N=NETS[s.net];const comps=[];for(const k in COMPS)if(COMPS[k].pins.some(p=>p[5]===s.net))comps.push(k);
+    applyHighlight(svg,{nets:[s.net],comps});
+    info.innerHTML=`<h3><span class="sw-c" style="background:${N.c}"></span>${esc(N.n)}${N.opt?'<span class="opt">за бажанням</span>':''}</h3><div>${esc(N.d)}</div><ul>${netEnds(s.net).map(e=>'<li>'+esc(e)+'</li>').join('')}</ul>`;
+  }else{
+    const c=COMPS[s.comp];const nets=compNets(s.comp);
+    applyHighlight(svg,{nets,comps:[s.comp]});
+    const rows=c.pins.filter(p=>p[5]).map(p=>`<li><b>${esc(p[1]||p[0])}</b> → ${esc(NETS[p[5]].n)}</li>`).join('');
+    info.innerHTML=`<h3>${esc(c.t)}${c.s?' <span class="cs" style="font-weight:400;color:#6b665c">'+esc(c.s)+'</span>':''}</h3><div>${esc(c.d||'')}</div><ul>${rows}</ul>`;
+  }
+}
+const defaultInfo='<h3>Торкнись дроту, піна чи модуля</h3><div>Ліворуч — кнопки, динамік і вібромотор, по центру — плата спереду й ззаду, праворуч — дисплей, SD-карта, вимикач і батарея. Пунктир — за бажанням (підсвітка можна просто на 3V3).</div>';
+
+/* zoom helpers */
+function zoomable(vpId,svgGetter,inId,outId,fitId){
+  let z=1;const vp=document.getElementById(vpId);
+  const apply=()=>{const s=svgGetter();if(!s)return;const vb=s.viewBox.baseVal;s.setAttribute('width',vb.width*z);s.setAttribute('height',vb.height*z)};
+  const fit=()=>{const s=svgGetter();if(!s)return;const vb=s.viewBox.baseVal;z=Math.min((vp.clientWidth-4)/vb.width,(vp.clientHeight-4)/vb.height);apply()};
+  if(inId)document.getElementById(inId).onclick=()=>{z*=1.25;apply()};
+  if(outId)document.getElementById(outId).onclick=()=>{z/=1.25;apply()};
+  if(fitId)document.getElementById(fitId).onclick=fit;
+  return {fit,apply,set:v=>{z=v;apply()}};
+}
+
+/* ---------- build wiring tab ---------- */
+let svgW=buildWiring(document.getElementById('vpW'),{});
+document.getElementById('infoW').innerHTML=defaultInfo;
+const chips=document.getElementById('chipsW');
+for(const n in NETS){const b=document.createElement('button');b.className='chip';b.dataset.net=n;b.innerHTML=`<i style="background:${NETS[n].c}"></i>${esc(NETS[n].n)}`;b.onclick=()=>select({net:n},svgW,{});chips.appendChild(b)}
+const zW=zoomable('vpW',()=>svgW,'zIn','zOut','zFit');
+
+/* ---------- schematic (net labels) ---------- */
+function buildSchem(){
+  const host=document.getElementById('vpS');
+  const blocks=['esp','back','disp','sd','bat','sw','r4','r5','c1','r2','spk','q1','r1','d1','mot','q2','r3','bUP','bDOWN','bLEFT','bRIGHT','bOK','bBACK','bSOFT'];
+  const W=1240;let x=20,y=20,rowH=0;const items=[];
+  for(const k of blocks){
+    const c=COMPS[k];
+    const used=c.pins.filter(p=>p[5]);
+    const w=c.board?300:250,h=44+used.length*24;
+    if(x+w>W){x=20;y+=rowH+24;rowH=0}
+    items.push({k,x,y,w,h,used});x+=w+24;rowH=Math.max(rowH,h);
+  }
+  const H=y+rowH+30;
+  const svg=el('svg',{viewBox:`0 0 ${W} ${H}`,width:W,height:H});
+  el('rect',{x:0,y:0,width:W,height:H,fill:'#fbf9f4'},svg);
+  for(const it of items){
+    const c=COMPS[it.k];
+    el('rect',{x:it.x,y:it.y,width:it.w,height:it.h,rx:8,fill:'#fff',stroke:'#cfc6b2'},svg);
+    tx(svg,it.x+12,it.y+22,c.t+(c.btn?' (кнопка)':''),'ct');
+    it.used.forEach((p,i)=>{
+      const yy=it.y+44+i*24;
+      el('circle',{cx:it.x+14,cy:yy-4,r:3.5,fill:'#1d1b18'},svg);
+      tx(svg,it.x+24,yy,(p[1]||p[0]).replace('BOOT·0','BOOT (GPIO 0)'),'pl');
+      const N=NETS[p[5]];
+      const lab={V33:'3V3',SPK:'ЗВУК',SPKD:'ДИН−',SPKP:'ДИН+',VIB:'ВІБРО',VIBD:'МОТОР−',BATP:'БАТ+',BSW:'B+',BATN:'B−',SENSE:'ЗАРЯД',BL:'BLK',UP:'КН ▲',DOWN:'КН ▼',LEFT:'КН ◀',RIGHT:'КН ▶',OK:'КН OK',BACK:'КН НАЗАД',SOFT:'КН 7',TCS:'CS ДИСП',SDCS:'CS SD'}[p[5]]||p[5];
+      el('line',{x1:it.x+it.w-120,y1:yy-4,x2:it.x+it.w-88,y2:yy-4,stroke:N.c,'stroke-width':3},svg);
+      el('rect',{x:it.x+it.w-88,y:yy-14,width:78,height:18,rx:4,fill:N.c},svg);
+      tx(svg,it.x+it.w-49,yy-1,lab,'cs','middle').style.fill='#fff';
+    });
+  }
+  host.innerHTML='';host.appendChild(svg);return svg;
+}
+let svgS=null;
+const zS=zoomable('vpS',()=>svgS,'sIn','sOut','sFit');
+
+/* ---------- connections table ---------- */
+const STEPS=[
+  {t:'1. Дисплей',nets:['SCK','MOSI','TCS','DC','BL'],tags:[['disp','GND'],['disp','VCC'],['disp','RES']],comps:['esp','disp'],
+   d:'Почни з дисплея: 8 дротів. GND → GND, VCC і RES → 3V3, SCL → GPIO 12, SDA → GPIO 11, DC → GPIO 9, CS → GPIO 10, BLK → площадка 16 ззаду (або 3V3). Залиш на SCL і SDA запас — від них відгалуження до SD.'},
+  {t:'2. SD-карта',nets:['MISO','SDCS'],extra:['SCK','MOSI'],tags:[['sd','4'],['sd','6']],comps:['esp','sd','disp'],
+   d:'SD на тій самій шині: CLK (5) — до SCL дисплея / GPIO 12, MOSI (3) — до SDA / GPIO 11, MISO (7) → GPIO 13, CS (2) → GPIO 8, VDD (4) → 3V3, GND (6) → GND. Пальці 1 і 8 не паяти.'},
+  {t:'3. Кнопки',nets:['UP','DOWN','LEFT','RIGHT','OK','BACK','SOFT'],tags:[['bUP','b'],['bDOWN','b'],['bLEFT','b'],['bRIGHT','b'],['bOK','b'],['bBACK','b'],['bSOFT','b']],comps:['esp','back','bUP','bDOWN','bLEFT','bRIGHT','bOK','bBACK','bSOFT'],
+   d:'Сім кнопок: одна нога на GPIO, друга на спільний GND. ▲ — площадка 14 ззаду, ▼ 2, ◀ 4, ▶ 5, OK 6, Назад 7. Сьома — паралельно кнопці BOOT на платі (GPIO 0).'},
+  {t:'4. Динамік',nets:['SPK','SPKD','SPKP'],tags:[['q1','s'],['r1','b'],['r2','a']],comps:['esp','q1','r1','r2','spk'],
+   d:'AO3400: затвор (G) → RX (GPIO 44) і 100 кОм на GND, витік (S) → GND, сток (D) → мінус динаміка. Плюс динаміка → 27 Ом → 3V3.'},
+  {t:'5. Вібромотор',nets:['VIB','VIBD'],tags:[['q2','s'],['r3','b'],['mot','p'],['d1','k']],comps:['back','q2','r3','d1','mot'],
+   d:'Другий AO3400: затвор → площадка 17 ззаду і 100 кОм на GND, витік → GND, сток → мінус мотора. Плюс мотора → 3V3. Діод 1N4148 паралельно мотору, смужкою до плюса.'},
+  {t:'6. Живлення і заряд',nets:['BATP','BSW','BATN','SENSE'],tags:[['r5','b'],['c1','b']],comps:['back','esp','bat','sw','r4','r5','c1'],
+   d:'BL-5C «+» → вимикач → B+ ззаду, «−» → B−. Дільник: B+ → 100 кОм → GPIO 1 → 100 кОм → GND, конденсатор 100 нФ з GPIO 1 на GND. Замкни перемичку BOOST біля B+/B− (зарядка 300 мА). На пін 5V нічого не паяй.'},
+];
+function rowsForStep(s){
+  const r=[];
+  WIRES.forEach((w,i)=>{if(s.nets.includes(w[0]))r.push({id:'w'+i,net:w[0],a:w[1],b:w[2]})});
+  for(const [c,p] of s.tags){const pin=COMPS[c].pins.find(q=>q[0]===p);r.push({id:'t'+c+p,net:pin[5],a:c+'.'+p,b:pin[5]==='GND'?'GND':'3V3'})}
+  return r;
+}
+const nameOf=ref=>{if(ref==='GND'||ref==='3V3')return ref;const p=pinOf(ref);const c=COMPS[p.comp];
+  if(p.comp==='esp')return /^\d+$/.test(p.id)?'GPIO '+p.id:p.id==='BOOT'?'BOOT (GPIO 0)':p.id==='RX'?'RX (GPIO 44)':p.id;
+  if(p.comp==='back')return /^\d+$/.test(p.id)?'площадка '+p.id:p.id.replace('-','−');
+  return c.t+(p.label?' '+p.label:'')+(c.btn?' (кнопка)':'')};
+let done={};try{done=JSON.parse(localStorage.getItem('s3wiring')||'{}')}catch(e){}
+function buildTable(){
+  const t=document.getElementById('tbl');let h='<tr><th>✓</th><th>Звідки</th><th>Куди</th><th>Дріт</th></tr>';let total=0,ok=0;
+  for(const s of STEPS){h+=`<tr><td colspan="4" style="background:#f6f1e4;font-weight:700">${esc(s.t)}</td></tr>`;
+    for(const r of rowsForStep(s)){total++;if(done[r.id])ok++;
+      h+=`<tr class="${done[r.id]?'done':''}"><td><input type="checkbox" data-id="${r.id}" ${done[r.id]?'checked':''} aria-label="готово"></td><td>${esc(nameOf(r.a))}</td><td>${esc(nameOf(r.b))}</td><td><span class="sw-c" style="background:${NETS[r.net].c}"></span> ${esc(NETS[r.net].n)}</td></tr>`}}
+  t.innerHTML=h;
+  document.getElementById('prog').textContent=`Готово ${ok} з ${total} з'єднань`;
+  document.getElementById('progBar').style.width=(total?ok/total*100:0)+'%';
+  t.querySelectorAll('input').forEach(i=>i.onchange=()=>{done[i.dataset.id]=i.checked;try{localStorage.setItem('s3wiring',JSON.stringify(done))}catch(e){}buildTable()});
+}
+buildTable();
+
+/* ---------- parts ---------- */
+const PARTS=[
+  ['ESP32-S3 SuperMini, чип FH4R2 (4 МБ + 2 МБ PSRAM)',1,'з PSRAM обов\'язково для Java-ігор'],
+  ['Дисплей 2.0″ ST7789V 240×320 (GMT020-02)',1,''],
+  ['Перехідник microSD + карта',1,'FAT32'],
+  ['Кнопки 6×6 мм',7,'сьома — паралельно BOOT'],
+  ['Динамік від телефона, 8 Ом',1,''],
+  ['MOSFET AO3400 (SOT-23)',2,'звук і вібро'],
+  ['Вібромотор 3 В (монетка 10 мм або циліндрик)',1,'',1],
+  ['Діод 1N4148',1,'паралельно мотору',1],
+  ['Резистор 100 кОм',4,'2 — затвори, 2 — дільник заряду'],
+  ['Резистор 22–33 Ом',1,'для динаміка'],
+  ['Конденсатор 100 нФ',1,'дільник заряду'],
+  ['Акумулятор BL-5C (≈1000 мА·год)',1,'на B+ / B− плати'],
+  ['Вимикач (повзунковий)',1,'у розрив «+» батареї'],
+  ['Дроти МГТФ / тонкі силіконові',1,'кілька кольорів'],
+];
+let pdone={};try{pdone=JSON.parse(localStorage.getItem('s3parts')||'{}')}catch(e){}
+function buildParts(){
+  let h='<h2 style="margin-top:6px">Деталі</h2><div class="scroll"><table><tr><th>✓</th><th>Деталь</th><th>К-сть</th><th>Примітка</th></tr>';
+  PARTS.forEach((p,i)=>{h+=`<tr class="${pdone[i]?'done':''}"><td><input type="checkbox" data-i="${i}" ${pdone[i]?'checked':''} aria-label="є"></td><td>${esc(p[0])}${p[3]?'<span class="opt">для вібро</span>':''}</td><td>${p[1]}</td><td>${esc(p[2])}</td></tr>`});
+  h+='</table></div><p class="sub" style="margin-top:10px">Бібліотека для Arduino: LovyanGFX. Плата в Arduino IDE: ESP32S3 Dev Module, PSRAM: QSPI PSRAM, Flash 4MB, USB CDC On Boot: Enabled. Таблиця розділів — з файлу partitions.csv у папці LauncherS3.</p>';
+  const host=document.getElementById('parts');host.innerHTML=h;
+  host.querySelectorAll('input').forEach(i=>i.onchange=()=>{pdone[i.dataset.i]=i.checked;try{localStorage.setItem('s3parts',JSON.stringify(pdone))}catch(e){}buildParts()});
+}
+buildParts();
+
+/* ---------- assembly ---------- */
+const asmSel=document.getElementById('asmSel');
+STEPS.forEach((s,i)=>{const o=document.createElement('option');o.value=i;o.textContent=s.t;asmSel.appendChild(o)});
+let svgA=null,asmZ=null,asmI=0;
+function showStep(i){
+  asmI=(i+STEPS.length)%STEPS.length;asmSel.value=asmI;const s=STEPS[asmI];
+  document.getElementById('asmText').innerHTML=`<b>${esc(s.t)}</b><br>${esc(s.d)}`;
+  const nets=[...s.nets,...(s.extra||[]),...new Set(s.tags.map(([c,p])=>COMPS[c].pins.find(q=>q[0]===p)[5]))];
+  svgA=buildWiring(document.getElementById('vpA'),{static:1,highlight:{nets,comps:s.comps}});
+  if(!asmZ)asmZ=zoomable('vpA',()=>svgA);asmZ.fit();
+}
+document.getElementById('asmPrev').onclick=()=>showStep(asmI-1);
+document.getElementById('asmNext').onclick=()=>showStep(asmI+1);
+asmSel.onchange=()=>showStep(+asmSel.value);
+
+/* ---------- screens ---------- */
+const SHOTS=[
+  ['menu1','Меню: ігри консолі','Наші 19 ігор, перезібрані під S3. «Встановлена» — гра вже в слоті, стартує миттєво. Праворуч угорі — вільне місце на SD і заряд.'],
+  ['menu2','Меню: Java-ігри','Окремий розділ з .jar з папки /java — з назвами й іконками самих ігор.'],
+  ['menu3','Налаштування й зарядка','Wi-Fi, автозапуск, звук, вібрація. Вставлений кабель — ⚡ і зелена батарея.'],
+  ['wifi','Wi-Fi','Скануй QR телефоном, відкрий 192.168.4.1 — і кидай .jar або .bin. Консоль сама розкладе по папках.'],
+  ['install','Встановлення гри консолі','Лаунчер записує .bin у слот флешу й перезапускається в гру.'],
+  ['loading','Запуск Java-гри','Підказка, як працюють кнопки в Java-іграх.'],
+  ['sm_menu','Space Miner','Java-гра в нашій машині: меню гри (240×320 — на весь екран).'],
+  ['toast','Зарядка посеред гри','Вставив кабель — на 2,5 с з\'являється «Заряджається NN%».'],
+  ['dr_game','Diamond Rush','Інша Java-гра: перший рівень храму.'],
+  ['exit','Вийти з Java-гри','Тримай Назад 2 с. Java-гра зберігає прогрес сама, тому консоль про це попереджає.'],
+];
+document.getElementById('shots').innerHTML=SHOTS.map(s=>`<div class="shot"><img src="screens/${s[0]}.png" alt="${esc(s[1])}" width="240" height="320" loading="lazy"><b>${esc(s[1])}</b><span>${esc(s[2])}</span></div>`).join('');
+
+/* ---------- notes ---------- */
+document.getElementById('notes').innerHTML=`
+<h2 style="margin-top:6px">Як це працює</h2>
+<p><b>Один лаунчер, два види ігор.</b> Флеш 4 МБ поділений на два розділи: 1,6 МБ — лаунчер разом з Java-машиною, 2,3 МБ — слот для гри консолі. Гру консолі (.bin з /games_s3) лаунчер записує в слот і перезапускається в неї, як на першій консолі. Java-гра (.jar з /java) запускається просто в лаунчері — у віртуальній машині bzjvm, яка використовує 2 МБ PSRAM під пам'ять Java, картинки й класи.</p>
+<p><b>Дисплей і SD на одній шині SPI.</b> SCK (12) і MOSI (11) спільні, у кожного свій CS (10 і 8). Дисплей працює на 80 МГц; якщо картинка «сніжить» на довгих дротах — у bz_config.h постав 40 МГц.</p>
+<p><b>Кнопки</b> притягуються до 3,3 В усередині чипа, натискання замикає пін на GND — резистори не потрібні. Сьома кнопка паралельна BOOT: у Java-іграх це ліва софт-клавіша, а затиснута під час ввімкнення — режим прошивки.</p>
+<p><b>Звук і вібро</b> — через MOSFET AO3400: пін керує затвором, транзистор комутує струм динаміка чи мотора. Резистори 100 кОм тримають затвори закритими, поки плата завантажується. Діод біля мотора гасить кидок напруги, коли мотор вимикається.</p>
+<p><b>Батарея</b> заряджається вбудованою зарядкою плати через її USB-C (вимикач має бути ввімкнений). Перемичка BOOST піднімає струм зі 100 до 300 мА — для BL-5C безпечно. Дільник 100к/100к ділить напругу батареї навпіл для GPIO 1, консоль перераховує її у відсотки. GPIO 3 — дільник USB, який уже є на платі: так консоль знає, що йде зарядка.</p>
+<div class="warn" style="margin-top:12px"><b>Не паяй:</b> на пін 5V (тепер це лише вхід USB), на площадки 45 і 46 (від них залежить запуск плати), на GPIO 3. GPIO 43 (TX) і площадки 15, 18, 21, 33–42, 47 — вільні на майбутнє.</div>
+<h2>Кнопки в Java-грі</h2>
+<ul><li>◀ ▲ ▼ ▶ — стрілки (те саме, що 4 2 8 6 на телефоні), OK — центральна кнопка / «5».</li>
+<li>7-ма кнопка — ліва софт-клавіша, Назад — права, Назад 2 с — вийти в меню.</li></ul>
+<h2>SD-карта</h2>
+<p><code>/games_s3</code> — ігри консолі для S3, <code>/java</code> — Java-ігри, <code>/java/save</code> — їхні збереження, <code>/saves</code> — збереження ігор консолі. Ігри для C3 лежать у <code>/games</code>, тож одна картка підходить обом консолям.</p>
+<div class="ok" style="margin-top:12px">Прошивка: з телефона на <b>alexon1803.github.io/BomzhConsole</b> — прошивальник сам бачить S3. Ігри по Wi-Fi: пункт «Завантажити ігри по Wi-Fi» в меню.</div>`;
+
+/* ---------- tabs ---------- */
+const tabs=document.querySelectorAll('#viewSeg button');
+let fitted={};
+tabs.forEach(b=>b.onclick=()=>{
+  tabs.forEach(x=>x.classList.toggle('on',x===b));
+  document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+b.dataset.v));
+  if(b.dataset.v==='schem'&&!svgS){svgS=buildSchem();zS.fit()}
+  if(b.dataset.v==='asm'&&!svgA)showStep(0);
+  if(b.dataset.v==='wiring'&&!fitted.w){zW.fit();fitted.w=1}
+});
+requestAnimationFrame(()=>{zW.fit();fitted.w=1});
+}
+</script>
+</body>
+</html>
