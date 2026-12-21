@@ -15,7 +15,8 @@
 | `docs/index.html` | Прошивальник лаунчера з телефона (Chrome + кабель OTG): **https://alexon1803.github.io/BomzhConsole/** |
 | `LauncherS3/` | **Друга консоль на ESP32-S3 SuperMini**: лаунчер з іграми консолі та Java-іграми (.jar). Схема пайки — `LauncherS3/wiring_s3.html`, інструкція — `LauncherS3/README.md` |
 | `JavaVM/` | Java-машина для неї (і тестовий запуск на ПК) |
-| `firmware/s3/` | Прошивка S3-консолі: `launcher_s3_full_0x0.bin` (кабель, адреса 0x0) і `launcher_s3_update.bin` (по Wi-Fi) |
+| `firmware/s3/` | Прошивка S3-консолі: `launcher_s3_full_0x0.bin` (кабель, адреса 0x0), `launcher_s3_update.bin` (по Wi-Fi) і `BomzhConsole_flasher_S3.html` — прошивальник з уже вшитою прошивкою, працює без інтернету (Chrome/Edge) |
+| `CLAUDE.md` | Короткий технічний опис проєкту для Claude (піни, збірка, стан) |
 | `sd_card/` | **Скопіюй вміст на SD-карту**: у `games/` готові ігри для C3, у `games_s3/` — ті самі ігри для S3 (`.bin` + `.txt` з назвами й іконками), `java/` — сюди кладуться `.jar` |
 
 Кожна папка з кодом самодостатня: файли спільної бібліотеки (`bz_*.cpp/.h`, `BomzhCore.h`) лежать поруч зі скетчем, тож окремо нічого встановлювати не треба, крім LovyanGFX.
