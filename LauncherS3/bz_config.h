@@ -10,19 +10,33 @@
 #define PIN_TFT_RST   -1    // display RST to 3V3; reset is done in software
 #define PIN_SD_CS      8
 
-// Buttons: one leg to the GPIO, the other to GND (internal pull-ups).
+// Buttons (15): one leg to the GPIO, the other to GND (internal pull-ups).
+// Layout: screen in the middle, D-pad lower left, A B X Y lower right, Menu/Select upper left, Start upper right,
+// L1 L2 / R1 R2 on the top edge.
 #define PIN_BTN_UP    14    // pad on the back of the board
 #define PIN_BTN_DOWN   2
 #define PIN_BTN_LEFT   4
 #define PIN_BTN_RIGHT  5
-#define PIN_BTN_OK     6
-#define PIN_BTN_BACK   7
-#define PIN_BTN_SOFT   0    // 7th button, in parallel with the board's BOOT button (left soft key in Java games)
+#define PIN_BTN_OK     6    // A
+#define PIN_BTN_BACK   7    // B
+#define PIN_BTN_X     15    // pads on the back of the board from here on
+#define PIN_BTN_Y     18
+#define PIN_BTN_L1    39
+#define PIN_BTN_L2    40
+#define PIN_BTN_R1    41
+#define PIN_BTN_R2    42
+#define PIN_BTN_START 47
+#define PIN_BTN_SELECT 21
+#define PIN_BTN_MENU   0    // in parallel with the board's BOOT button
+#define PIN_BTN_SOFT   PIN_BTN_MENU
 
-// Sound: speaker through an NPN S8050 (1 kΩ into the base from here, 10 kΩ base→GND).
-#define PIN_BUZZER    44    // RX pad: quiet while the board boots
+// Sound: I2S amplifier MAX98357A (VIN → B+, GND, speaker on its + / − outputs).
+#define PIN_I2S_BCLK  35
+#define PIN_I2S_LRC   36
+#define PIN_I2S_DIN   37
+#define AUDIO_RATE 22050
 
-// Vibration motor: through a second S8050 (1 kΩ into the base, 10 kΩ base→GND), diode across the motor.
+// Vibration motor: through an NPN S8050 (1 kΩ into the base from here, 10 kΩ base→GND), diode across the motor.
 #define PIN_VIBRO     17    // pad on the back of the board
 
 // Power

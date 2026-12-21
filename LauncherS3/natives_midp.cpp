@@ -2,6 +2,7 @@
 #include "vm.h"
 #include "host.h"
 #include "bz_fonts.h"
+#include "bz_synth.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <math.h>
@@ -397,6 +398,17 @@ NAT(n_prop) {
 }
 NAT(n_vibrate) { host_vibrate(I(a[0])); return N_OK; }
 NAT(n_tone) { host_tone(I(a[0]), I(a[1])); return N_OK; }
+NAT(n_midiLoad) {
+  Obj* b = R(a[0]); if (!b) { r[0] = 0; return N_OK; }
+  r[0] = synth::midiLoad(adata<uint8_t>(b), alen(b)); return N_OK;
+}
+NAT(n_midiFree) { synth::midiFree(I(a[0])); return N_OK; }
+NAT(n_midiPlay) { synth::midiPlay(I(a[0]), I(a[1])); host_audio_wake(); return N_OK; }
+NAT(n_midiStop) { synth::midiStop(I(a[0])); return N_OK; }
+NAT(n_midiPlaying) { r[0] = synth::midiPlaying(I(a[0])); return N_OK; }
+NAT(n_midiVolume) { synth::midiSetVolume(I(a[0]), I(a[1])); return N_OK; }
+NAT(n_midiDuration) { r[0] = synth::midiDurationMs(I(a[0])); return N_OK; }
+NAT(n_midiPosition) { r[0] = synth::midiPositionMs(I(a[0])); return N_OK; }
 
 namespace vm { extern void (*onFree)(Obj*); }
 void registerMidpNatives() {
@@ -430,6 +442,14 @@ void registerMidpNatives() {
     {"bz/Native.appProperty(Ljava/lang/String;)Ljava/lang/String;", n_prop},
     {"bz/Native.vibrate(I)V", n_vibrate},
     {"bz/Native.tone(II)V", n_tone},
+    {"bz/Native.midiLoad([B)I", n_midiLoad},
+    {"bz/Native.midiFree(I)V", n_midiFree},
+    {"bz/Native.midiPlay(II)V", n_midiPlay},
+    {"bz/Native.midiStop(I)V", n_midiStop},
+    {"bz/Native.midiPlaying(I)Z", n_midiPlaying},
+    {"bz/Native.midiVolume(II)V", n_midiVolume},
+    {"bz/Native.midiDuration(I)I", n_midiDuration},
+    {"bz/Native.midiPosition(I)I", n_midiPosition},
   };
   for (auto& e : T) registerNative(e.k, e.f);
 }

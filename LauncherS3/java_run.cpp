@@ -31,6 +31,7 @@ void host_free_big(void* p) { free(p); }
 int64_t host_millis() { return (int64_t)(esp_timer_get_time() / 1000); }
 void host_log(const char* s) { Serial.print(s); }
 void host_tone(int hz, int ms) { tone2(hz, ms); }
+void host_audio_wake() {}
 void host_vibrate(int ms) { if (ms > 0) vibrate((uint16_t)(ms > 2000 ? 2000 : ms)); }
 void host_exit() { esp_restart(); }
 
@@ -68,39 +69,39 @@ void host_present(const uint16_t* px, int w, int h) {
 }
 
 // ---------- buttons → J2ME key events ----------
-// 0 ▲, 1 ▼, 2 ◀, 3 ▶, 4 OK, 5 Back, 6 7th button
-static const uint8_t PINS[7] = {PIN_BTN_UP, PIN_BTN_DOWN, PIN_BTN_LEFT, PIN_BTN_RIGHT, PIN_BTN_OK, PIN_BTN_BACK, PIN_BTN_SOFT};
-static const int CODES[7] = {-1, -2, -3, -4, -5, -7, -6};
+// Phone keys: ◀▲▼▶ arrows, A = centre/«5», B = right soft key, Start = left soft key,
+// X = «*», Y = «#», L1 «1», R1 «3», L2 «7», R2 «9» (the corner digits: diagonals in many games), Select = «0».
+// Menu opens the "leave the game?" dialog.
+static const int NB = 15;
+static const uint8_t PINS[NB] = {PIN_BTN_UP, PIN_BTN_DOWN, PIN_BTN_LEFT, PIN_BTN_RIGHT, PIN_BTN_OK, PIN_BTN_BACK,
+                                 PIN_BTN_X, PIN_BTN_Y, PIN_BTN_L1, PIN_BTN_L2, PIN_BTN_R1, PIN_BTN_R2,
+                                 PIN_BTN_START, PIN_BTN_SELECT, PIN_BTN_MENU};
+static const int CODES[NB] = {-1, -2, -3, -4, -5, -7, '*', '#', '1', '7', '3', '9', -6, '0', 0};
+static const int MENU_IDX = 14;
 static std::deque<int> evq;
-static bool held[7]; static uint32_t changedAt[7], pressedAt[7], repeatAt[7];
-static bool backLongDone;
+static bool held[NB]; static uint32_t changedAt[NB], repeatAt[NB];
 static bool exitDialog();
 
 static void scanButtons() {
   uint32_t t = millis();
   powerUpdate();
-  for (int i = 0; i < 7; i++) {
+  for (int i = 0; i < NB; i++) {
     bool down = digitalRead(PINS[i]) == LOW;
     if (down != held[i] && t - changedAt[i] >= 12) {   // debounce
       held[i] = down; changedAt[i] = t;
       if (down) inputSeen();
-      if (i == 5) {                                     // Back: key on release (a long hold means "leave")
-        if (down) { pressedAt[i] = t; backLongDone = false; }
-        else if (!backLongDone) { evq.push_back(0x10000 | (CODES[i] & 0xffff)); evq.push_back(0x20000 | (CODES[i] & 0xffff)); }
+      if (i == MENU_IDX) {
+        if (down && exitDialog()) esp_restart();
         continue;
       }
       evq.push_back((down ? 0x10000 : 0x20000) | (CODES[i] & 0xffff));
-      if (down) { pressedAt[i] = t; repeatAt[i] = t + 400; }
+      if (down) repeatAt[i] = t + 400;
     }
     if (held[i] && i < 5 && t >= repeatAt[i]) { evq.push_back(0x30000 | (CODES[i] & 0xffff)); repeatAt[i] = t + 90; }
   }
-  if (held[5] && !backLongDone && t - pressedAt[5] >= 2000) {
-    backLongDone = true;
-    if (exitDialog()) esp_restart();
-  }
 }
 static bool anyChange() {
-  for (int i = 0; i < 7; i++) if ((digitalRead(PINS[i]) == LOW) != held[i]) return true;
+  for (int i = 0; i < NB; i++) if ((digitalRead(PINS[i]) == LOW) != held[i]) return true;
   return false;
 }
 int host_poll_event() {
@@ -137,7 +138,7 @@ static bool exitDialog() {
   inputClear();
   memcpy(gfx::fb, saved, nb);
   present();
-  for (int i = 0; i < 7; i++) held[i] = digitalRead(PINS[i]) == LOW;   // ignore buttons used in the dialog
+  for (int i = 0; i < NB; i++) held[i] = digitalRead(PINS[i]) == LOW;   // ignore buttons used in the dialog
   evq.clear();
   return yes;
 }
@@ -202,8 +203,10 @@ static void loadingScreen(const std::string& name) {
   fill(0, 0, W, H, pal::BG);
   text(fit(name, W - 20, F16B), W / 2, 150, pal::AMBER, F16B, CENTER);
   text("Завантаження…", W / 2, 176, pal::SUB, F12, CENTER);
-  text("7-ма кнопка — ліва софт-клавіша", W / 2, 252, pal::DIM, F11, CENTER);
-  text("Назад — права, тримати 2 с — вийти", W / 2, 268, pal::DIM, F11, CENTER);
+  text("A — «5», Start — ліва софт-клавіша, B — права", W / 2, 236, pal::DIM, F11, CENTER);
+  text("X «*»   Y «#»   Select «0»", W / 2, 252, pal::DIM, F11, CENTER);
+  text("L1 «1»   R1 «3»   L2 «7»   R2 «9»", W / 2, 268, pal::DIM, F11, CENTER);
+  text("Menu — вийти з гри", W / 2, 284, pal::DIM, F11, CENTER);
   present();
 }
 
@@ -222,7 +225,7 @@ void javaRun(const std::string& file, const std::string& title) {
     present(); delay(3000); esp_restart();
   }
   loadingScreen(title);
-  for (int i = 0; i < 7; i++) { pinMode(PINS[i], INPUT_PULLUP); held[i] = digitalRead(PINS[i]) == LOW; }
+  for (int i = 0; i < NB; i++) { pinMode(PINS[i], INPUT_PULLUP); held[i] = digitalRead(PINS[i]) == LOW; }
   // the interpreter and the GC's stack scan want a big stack of their own
   xTaskCreatePinnedToCore(vmTask, "jvm", 40 * 1024, nullptr, 1, nullptr, 1);
   for (;;) vTaskDelay(1000);

@@ -10,4 +10,13 @@ public final class Native {
   public static native String appProperty(String key);
   public static native void vibrate(int ms);
   public static native void tone(int hz, int ms);
+  // MIDI playback (software synthesizer on the console)
+  public static native int midiLoad(byte[] data);
+  public static native void midiFree(int h);
+  public static native void midiPlay(int h, int loops);
+  public static native void midiStop(int h);
+  public static native boolean midiPlaying(int h);
+  public static native void midiVolume(int h, int v);
+  public static native int midiDuration(int h);
+  public static native int midiPosition(int h);
 }

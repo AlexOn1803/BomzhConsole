@@ -17,6 +17,7 @@ void    host_present(const uint16_t* px, int w, int h);
 void    host_log(const char* s);
 void    host_tone(int hz, int ms);
 void    host_vibrate(int ms);
+void    host_audio_wake();                        // music started: make sure the audio output runs
 // Persistent storage for RMS ("<game>/<store>")
 bool    host_load(const char* name, std::vector<uint8_t>& out);
 bool    host_save(const char* name, const uint8_t* d, size_t n);

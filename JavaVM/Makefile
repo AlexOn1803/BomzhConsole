@@ -1,7 +1,7 @@
 CXX ?= g++
 CXXFLAGS ?= -O2 -g -std=c++17 -Wall -Wno-unused-function -Wno-misleading-indentation -Ivm -Ivm/fonts -Ithird/miniz
 CFLAGS ?= -O2 -g -Ivm -Ithird/miniz
-VM = vm/heap.cpp vm/class.cpp vm/interp.cpp vm/natives_lang.cpp vm/natives_midp.cpp vm/png.cpp vm/fonts/bz_fonts.cpp
+VM = vm/heap.cpp vm/class.cpp vm/interp.cpp vm/natives_lang.cpp vm/natives_midp.cpp vm/png.cpp vm/bz_synth.cpp vm/fonts/bz_fonts.cpp
 MZ = third/miniz/miniz.c third/miniz/miniz_tinfl.c third/miniz/miniz_tdef.c third/miniz/miniz_zip.c
 MZO = $(patsubst third/miniz/%.c,build/mz_%.o,$(MZ))
 all: build/bzjvm_pc rt.jar

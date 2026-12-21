@@ -46,7 +46,7 @@ ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px}
 <div class="wrap">
   <header>
     <h1>Схема пайки консолі на ESP32-S3</h1>
-    <p class="lead">ESP32-S3 SuperMini (чип FH4R2: 4 МБ флеш + 2 МБ PSRAM), дисплей GMT020-02 (ST7789V), microSD через перехідник, 7 кнопок, динамік і вібромотор через S8050, батарея BL-5C на вбудованій зарядці плати. Колір дроту однаковий на схемі й у таблицях. Звірено з офіційною розпіновкою й фото плати.</p>
+    <p class="lead">ESP32-S3 SuperMini (чип FH4R2: 4 МБ флеш + 2 МБ PSRAM), дисплей GMT020-02 (ST7789V), microSD через перехідник, 15 кнопок (як геймпад), звук через підсилювач MAX98357A, вібромотор, батарея BL-5C на вбудованій зарядці плати. Колір дроту однаковий на схемі й у таблицях. Звірено з офіційною розпіновкою й фото плати.</p>
   </header>
 
   <section>
@@ -127,19 +127,21 @@ ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px}
     </div>
 
     <div class="card">
-      <h2>Кнопки 6×6 (7 штук)</h2>
-      <p>Кожна кнопка: одна нога на свій GPIO, друга на спільний GND. Резистори не потрібні. Беруться діагональні ноги кнопки.</p>
+      <h2>Кнопки 6×6 (15 штук)</h2>
+      <p>Кожна кнопка: одна нога на свій GPIO, друга на спільний GND. Резистори не потрібні.</p>
       <table>
-        <tr><td class="from">▲ Вгору</td><td class="arrow">→</td><td><span class="wire" style="--c:var(--w-btn)"><i></i>площадка 14</span> <span class="note">ззаду</span></td></tr>
-        <tr><td class="from">▼ Вниз</td><td class="arrow">→</td><td><span class="wire" style="--c:var(--w-btn)"><i></i>GPIO 2</span></td></tr>
-        <tr><td class="from">◀ Вліво</td><td class="arrow">→</td><td><span class="wire" style="--c:var(--w-btn)"><i></i>GPIO 4</span></td></tr>
-        <tr><td class="from">▶ Вправо</td><td class="arrow">→</td><td><span class="wire" style="--c:var(--w-btn)"><i></i>GPIO 5</span></td></tr>
-        <tr><td class="from">OK</td><td class="arrow">→</td><td><span class="wire" style="--c:var(--w-btn)"><i></i>GPIO 6</span></td></tr>
-        <tr><td class="from">Назад</td><td class="arrow">→</td><td><span class="wire" style="--c:var(--w-btn)"><i></i>GPIO 7</span></td></tr>
-        <tr><td class="from">7-ма (софт)</td><td class="arrow">→</td><td><span class="wire" style="--c:var(--w-btn)"><i></i>GPIO 0</span> <span class="note">паралельно BOOT</span></td></tr>
+        <tr><td class="from">▲</td><td class="arrow">→</td><td><span class="wire" style="--c:var(--w-btn)"><i></i>площадка 14</span></td></tr>
+        <tr><td class="from">▼ ◀ ▶</td><td class="arrow">→</td><td><span class="wire" style="--c:var(--w-btn)"><i></i>GPIO 2 / 4 / 5</span></td></tr>
+        <tr><td class="from">A / B</td><td class="arrow">→</td><td><span class="wire" style="--c:var(--w-btn)"><i></i>GPIO 6 / 7</span></td></tr>
+        <tr><td class="from">X / Y</td><td class="arrow">→</td><td><span class="wire" style="--c:var(--w-btn)"><i></i>пл. 15 / 18</span></td></tr>
+        <tr><td class="from">L1 / L2</td><td class="arrow">→</td><td><span class="wire" style="--c:var(--w-btn)"><i></i>пл. 39 / 40</span></td></tr>
+        <tr><td class="from">R1 / R2</td><td class="arrow">→</td><td><span class="wire" style="--c:var(--w-btn)"><i></i>пл. 41 / 42</span></td></tr>
+        <tr><td class="from">Start</td><td class="arrow">→</td><td><span class="wire" style="--c:var(--w-btn)"><i></i>площадка 47</span></td></tr>
+        <tr><td class="from">Select</td><td class="arrow">→</td><td><span class="wire" style="--c:var(--w-btn)"><i></i>площадка 21</span></td></tr>
+        <tr><td class="from">Menu</td><td class="arrow">→</td><td><span class="wire" style="--c:var(--w-btn)"><i></i>GPIO 0</span> <span class="note">паралельно BOOT</span></td></tr>
         <tr><td class="from">другі ноги</td><td class="arrow">→</td><td><span class="wire" style="--c:var(--w-gnd)"><i></i>GND</span></td></tr>
       </table>
-      <p>Сьому кнопку паяй паралельно кнопці BOOT на платі (GPIO 0 і GND). Якщо тримати її під час ввімкнення — плата перейде в режим прошивки.</p>
+      <p>Розкладка: екран посередині, хрестовина знизу ліворуч, A B X Y знизу праворуч, Menu і Select угорі ліворуч, Start угорі праворуч, L1 L2 / R1 R2 на верхньому торці. Menu, затиснута під час ввімкнення, — режим прошивки.</p>
     </div>
 
     <div class="card">
@@ -177,7 +179,7 @@ ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px}
     </div>
 
     <div class="card">
-      <h2>Транзистори S8050 (звук і вібро)</h2>
+      <h2>Транзистор S8050 (вібро)</h2>
       <svg viewBox="0 0 280 120" style="min-width:0" aria-label="S8050 у корпусі TO-92, ніжки E B C">
         <path d="M100 20 H180 V70 H100 Z" fill="#2b2b2b"/>
         <path d="M100 20 Q140 -4 180 20" fill="#2b2b2b"/>
@@ -193,15 +195,17 @@ ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px}
     </div>
 
     <div class="card">
-      <h2>Звук: динамік через S8050</h2>
+      <h2>Звук: підсилювач MAX98357A</h2>
       <table>
-        <tr><td class="from">RX (GPIO 44)</td><td class="arrow">→</td><td>резистор 1 кОм → <span class="wire" style="--c:var(--w-snd)"><i></i>база (B)</span></td></tr>
-        <tr><td class="from">база (B)</td><td class="arrow">→</td><td>резистор 10 кОм → <span class="wire" style="--c:var(--w-gnd)"><i></i>GND</span></td></tr>
-        <tr><td class="from">емітер (E)</td><td class="arrow">→</td><td><span class="wire" style="--c:var(--w-gnd)"><i></i>GND</span></td></tr>
-        <tr><td class="from">колектор (C)</td><td class="arrow">→</td><td>динамік (−)</td></tr>
-        <tr><td class="from">динамік (+)</td><td class="arrow">→</td><td>резистор 22–33 Ом → <span class="wire" style="--c:var(--w-3v3)"><i></i>3V3</span></td></tr>
+        <tr><td class="from">VIN</td><td class="arrow">→</td><td><span class="wire" style="--c:var(--w-3v3)"><i></i>B+</span> (батарея після вимикача)</td></tr>
+        <tr><td class="from">GND</td><td class="arrow">→</td><td><span class="wire" style="--c:var(--w-gnd)"><i></i>GND</span></td></tr>
+        <tr><td class="from">BCLK</td><td class="arrow">→</td><td><span class="wire" style="--c:var(--w-snd)"><i></i>площадка 35</span></td></tr>
+        <tr><td class="from">LRC</td><td class="arrow">→</td><td><span class="wire" style="--c:var(--w-snd)"><i></i>площадка 36</span></td></tr>
+        <tr><td class="from">DIN</td><td class="arrow">→</td><td><span class="wire" style="--c:var(--w-snd)"><i></i>площадка 37</span></td></tr>
+        <tr><td class="from">SD, GAIN</td><td class="arrow">—</td><td class="note">не паяти (на модулі вже є підтяжка, підсилення 9 дБ)</td></tr>
+        <tr><td class="from">+ / −</td><td class="arrow">→</td><td>динамік 4–8 Ом (обидва дроти на модуль, не на GND!)</td></tr>
       </table>
-      <p>10 кОм з бази на GND тримає транзистор закритим, поки плата вмикається, — динамік не клацає. Звук вмикається й вимикається в меню лаунчера.</p>
+      <p>Транзистор і резистори для динаміка більше не потрібні. Гучність — у меню лаунчера (вимк / тихо / середньо / гучно). Java-ігри грають свою MIDI-музику.</p>
     </div>
 
     <div class="card">
@@ -232,10 +236,12 @@ ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px}
       <h2>Кнопки в Java-грі</h2>
       <table>
         <tr><td class="from">◀ ▲ ▼ ▶</td><td class="arrow">→</td><td>стрілки (4 2 8 6 на телефоні)</td></tr>
-        <tr><td class="from">OK</td><td class="arrow">→</td><td>центральна кнопка / «5»</td></tr>
-        <tr><td class="from">7-ма кнопка</td><td class="arrow">→</td><td>ліва софт-клавіша</td></tr>
-        <tr><td class="from">Назад</td><td class="arrow">→</td><td>права софт-клавіша</td></tr>
-        <tr><td class="from">Назад, 2 с</td><td class="arrow">→</td><td>вийти в список ігор</td></tr>
+        <tr><td class="from">A</td><td class="arrow">→</td><td>центральна кнопка / «5»</td></tr>
+        <tr><td class="from">Start / B</td><td class="arrow">→</td><td>ліва / права софт-клавіша</td></tr>
+        <tr><td class="from">X / Y</td><td class="arrow">→</td><td>«*» / «#»</td></tr>
+        <tr><td class="from">L1 R1 L2 R2</td><td class="arrow">→</td><td>«1» «3» «7» «9» (діагоналі)</td></tr>
+        <tr><td class="from">Select</td><td class="arrow">→</td><td>«0»</td></tr>
+        <tr><td class="from">Menu</td><td class="arrow">→</td><td>вийти в список ігор</td></tr>
       </table>
     </div>
   </section>
@@ -246,15 +252,15 @@ ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px}
       <li>На пін <b>5V</b> батарею більше не паяй — вона тепер іде на B+/B− ззаду. Якщо дріт уже стоїть на 5V від старої схеми, перенеси його.</li>
       <li>Не паяй нічого на площадки <b>45 і 46</b>: від них залежить, чи запуститься плата. GPIO 3 теж не чіпай — на ньому дільник USB плати.</li>
       <li>GPIO 11 і 12 спільні для дисплея та SD: від піна один дріт з відгалуженням до обох модулів.</li>
-      <li>Режим прошивки: затисни BOOT (або сьому кнопку), встав кабель, відпусти.</li>
-      <li>Вільні для майбутнього: TX (43) і площадки 15, 18, 21, 33–42, 47.</li>
+      <li>Режим прошивки: затисни BOOT (або Menu), встав кабель, відпусти.</li>
+      <li>Вільні для майбутнього: TX (43), RX (44) і площадки 33, 34, 38.</li>
       <li>Якщо картинка «сніжить» на довгих дротах — у <code>bz_config.h</code> зміни <code>TFT_SPI_FREQ</code> на 40000000.</li>
     </ul>
   </section>
 </div>
 
 <script>
-const L=[["TX",null,"вільний (GPIO 43)"],["RX","--w-snd","звук: 1 кОм → база S8050"],["1","--w-batt","рівень заряду (дільник з B+)"],["2","--w-btn","кнопка ▼"],["3",null,"не чіпати: дільник USB на платі"],["4","--w-btn","кнопка ◀"],["5","--w-btn","кнопка ▶"],["6","--w-btn","кнопка OK"],["7","--w-btn","кнопка Назад"]];
+const L=[["TX",null,"вільний (GPIO 43)"],["RX",null,"вільний (GPIO 44)"],["1","--w-batt","рівень заряду (дільник з B+)"],["2","--w-btn","кнопка ▼"],["3",null,"не чіпати: дільник USB на платі"],["4","--w-btn","кнопка ◀"],["5","--w-btn","кнопка ▶"],["6","--w-btn","кнопка A"],["7","--w-btn","кнопка B"]];
 const R=[["5V",null,"нічого (вхід USB)"],["GND","--w-gnd","дисплей, SD, кнопки"],["3V3","--w-3v3","дисплей VCC · RES, SD VDD"],["13","--w-miso","SD MISO"],["12","--w-sck","дисплей SCL + SD CLK"],["11","--w-mosi","дисплей SDA + SD MOSI"],["10","--w-tcs","дисплей CS"],["9","--w-dc","дисплей DC"],["8","--w-sdcs","SD CS"]];
 const NS="http://www.w3.org/2000/svg";
 function mk(g,t,a,txt){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(txt!=null)e.textContent=txt;g.appendChild(e);return e}
@@ -268,8 +274,8 @@ function side(g,list,left,y0,dy,padFill){list.forEach(([n,c,d],i)=>{
   mk(g,"text",{x:left?240:720,y:y+12,"text-anchor":left?"end":"start",style:"fill:var(--sub);font-size:12px;font-family:var(--sans)"},d);
 });}
 side(document.getElementById("pins"),L,true,72,42);side(document.getElementById("pins"),R,false,72,42);
-const BL=[["38",null,"вільна"],["37",null,"вільна"],["34",null,"вільна"],["33",null,"вільна"],["21",null,"вільна"],["18",null,"вільна"],["17","--w-vib","вібро: 1 кОм → база S8050"],["16","--w-bl","BLK дисплея (яскравість)"],["15",null,"вільна"],["14","--w-btn","кнопка ▲"]];
-const BR=[["36",null,"вільна"],["35",null,"вільна"],["48",null,"RGB-світлодіод (уже на платі)"],["47",null,"вільна"],["46",null,"не паяти"],["45",null,"не паяти"],["42",null,"вільна"],["41",null,"вільна"],["40",null,"вільна"],["39",null,"вільна"]];
+const BL=[["38",null,"вільна"],["37","--w-snd","MAX98357A DIN"],["34",null,"вільна"],["33",null,"вільна"],["21","--w-btn","кнопка Select"],["18","--w-btn","кнопка Y"],["17","--w-vib","вібро: 1 кОм → база S8050"],["16","--w-bl","BLK дисплея (яскравість)"],["15","--w-btn","кнопка X"],["14","--w-btn","кнопка ▲"]];
+const BR=[["36","--w-snd","MAX98357A LRC"],["35","--w-snd","MAX98357A BCLK"],["48",null,"RGB-світлодіод (уже на платі)"],["47","--w-btn","кнопка Start"],["46",null,"не паяти"],["45",null,"не паяти"],["42","--w-btn","кнопка R2"],["41","--w-btn","кнопка R1"],["40","--w-btn","кнопка L2"],["39","--w-btn","кнопка L1"]];
 const warnPad=n=>["45","46"].includes(n)?"var(--w-5v)":"var(--pad)";
 side(document.getElementById("back"),BL,true,150,35,warnPad);side(document.getElementById("back"),BR,false,150,35,warnPad);
 const sp=document.getElementById("sdpads");

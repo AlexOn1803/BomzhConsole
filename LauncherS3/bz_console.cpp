@@ -17,15 +17,16 @@
 LGFX tft;                       // shared with the launcher (QR code)
 static bool sdOk = false;
 static char gid[16] = "game";
-static const uint8_t PINS[NBTN] = {PIN_BTN_UP, PIN_BTN_DOWN, PIN_BTN_LEFT, PIN_BTN_RIGHT, PIN_BTN_OK, PIN_BTN_BACK};
+static const uint8_t PINS[NBTN] = {PIN_BTN_UP, PIN_BTN_DOWN, PIN_BTN_LEFT, PIN_BTN_RIGHT, PIN_BTN_OK, PIN_BTN_BACK,
+                                  PIN_BTN_X, PIN_BTN_Y, PIN_BTN_L1, PIN_BTN_L2, PIN_BTN_R1, PIN_BTN_R2, PIN_BTN_START, PIN_BTN_SELECT, PIN_BTN_MENU};
 
 uint32_t nowMs() { return millis(); }
 void sleepMs(uint32_t ms) { delay(ms); }
 uint32_t randomU32() { return esp_random(); }
 bool sdReady() { return sdOk; }
 
-static uint8_t readRaw() {
-  uint8_t r = 0;
+static uint32_t readRaw() {
+  uint32_t r = 0;
   for (int i = 0; i < NBTN; i++) if (digitalRead(PINS[i]) == LOW) r |= 1u << i;
   return r;
 }

@@ -35,7 +35,8 @@ struct LauncherState {
   std::vector<GameEntry> games;
   std::vector<MenuItem> items;
   int sel = 0, top = 0;
-  bool sd = false, autorun = false, fwPending = false, sound = true, vibro = true;   // fwPending: /firmware/launcher.bin is waiting
+  bool sd = false, autorun = false, fwPending = false, sound = true, vibro = true;
+  int volume = 2;   // 0 off, 1 quiet, 2 medium, 3 loud   // fwPending: /firmware/launcher.bin is waiting
   uint64_t sdTotal = 0, sdUsed = 0;
   std::string msg;
 };

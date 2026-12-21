@@ -171,10 +171,10 @@ void drawMenu(LauncherState& st) {
     } else {
       const char* const* icon = it.kind == IT_WIFI ? IC_WIFI : it.kind == IT_UPDATE ? IC_UPD : it.kind == IT_SOUND ? IC_SND : it.kind == IT_VIBRO ? IC_VIB : IC_AUTO;
       bitmap(icon, 10, 22, y + 7, 2, it.kind == IT_WIFI ? pal::BLUE : it.kind == IT_UPDATE ? pal::GREEN : pal::SUB);
-      std::string label = it.kind == IT_WIFI ? "Завантажити ігри по Wi-Fi" : it.kind == IT_UPDATE ? "Оновити прошивку консолі" : it.kind == IT_SOUND ? "Звук" : it.kind == IT_VIBRO ? "Вібрація" : "Автозапуск останньої гри";
+      std::string label = it.kind == IT_WIFI ? "Завантажити ігри по Wi-Fi" : it.kind == IT_UPDATE ? "Оновити прошивку консолі" : it.kind == IT_SOUND ? "Гучність" : it.kind == IT_VIBRO ? "Вібрація" : "Автозапуск останньої гри";
       text(label, 52, y + 22, sel ? pal::AMBER : pal::TXT, F12B);
       if (it.kind == IT_AUTORUN) text(st.autorun ? "увімк" : "вимк", W - 20, y + 22, st.autorun ? pal::GREEN : pal::DIM, F11B, RIGHT);
-      if (it.kind == IT_SOUND) text(st.sound ? "увімк" : "вимк", W - 20, y + 22, st.sound ? pal::GREEN : pal::DIM, F11B, RIGHT);
+      if (it.kind == IT_SOUND) { static const char* L[4] = {"вимк", "тихо", "середньо", "гучно"}; int v = st.volume < 0 ? 0 : st.volume > 3 ? 3 : st.volume; text(L[v], W - 20, y + 22, v ? pal::GREEN : pal::DIM, F11B, RIGHT); }
       if (it.kind == IT_VIBRO) text(st.vibro ? "увімк" : "вимк", W - 20, y + 22, st.vibro ? pal::GREEN : pal::DIM, F11B, RIGHT);
     }
     y += h + 6;

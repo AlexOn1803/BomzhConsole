@@ -626,6 +626,7 @@ void setup() {
   curSize = prefs.getUInt("cursz", 0);
   st.autorun = prefs.getBool("autorun", false);
   st.sound = soundEnabled();
+  st.volume = soundLevel();
   st.vibro = vibroEnabled();
   firmwareStep2();
   scanGames();
@@ -671,10 +672,12 @@ void loop() {
     } else if (it.kind == IT_UPDATE) {
       firmwareStep1();
     } else if (it.kind == IT_SOUND) {
-      st.sound = !st.sound;
-      soundSetEnabled(st.sound);
-      if (st.sound) sfxSelect();
-      st.msg = st.sound ? "Звук увімкнено (динамік на RX / GPIO 44)" : "Звук вимкнено в усіх іграх";
+      st.volume = (st.volume + 1) % 4;
+      soundSetLevel(st.volume);
+      st.sound = st.volume > 0;
+      if (st.volume) sfxSelect();
+      static const char* M[4] = {"Звук вимкнено в усіх іграх", "Гучність: тихо", "Гучність: середньо", "Гучність: гучно"};
+      st.msg = M[st.volume];
     } else if (it.kind == IT_VIBRO) {
       st.vibro = !st.vibro;
       vibroSetEnabled(st.vibro);
